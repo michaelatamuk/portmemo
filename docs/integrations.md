@@ -95,6 +95,27 @@ Native HarmonyOS DigitalMate does not expose a public memory import API in this 
 generated profile JSON is the lowest-risk import artifact and matches the web companion's
 supported import path. A native deep-link/importer can consume the same JSON later.
 
+### Reality check from the DigitalMate code review (important)
+
+- **DigitalMate Web:** the imported `MemoryProfile` is stored and editable locally, but in this
+  checkout it is **not sent to the chat model on a turn**. For chat context, paste the Portmemo
+  handoff pack as the **first message** (or attach the downloaded `.md`/`.txt`, which the native
+  file picker accepts up to 50 MiB). The profile JSON is therefore for profile/discovery state, not
+  yet a chat-memory import.
+- **Native HarmonyOS DigitalMate:** local long-term memory lives in an on-device ArkData RDB
+  (`PhoneLocalMemoryRuntime`, snapshot API `listAllMemorySnapshots()` without embeddings). It is
+  currently consumed only by the Discovery preference projection, not by chat replies. There is no
+  in-app export/import; only OS backup. A future additive change (~one ArkTS settings action) could
+  export snapshots as `{fact, personaTag, authority, createdAt, updatedAt}` for Portmemo and import
+  Portmemo facts via `runtime.remember(...)` / `replacePublicPersonaFacts(...)`.
+- **Native chat delivery today:** `message.send` accepts strict payloads with text ≤ 32 KiB; a
+  compact handoff pack (≤ 32 KiB) or an attached `.md`/`.txt` file is the supported way to give the
+  assistant the context. Do not change the Mobile Gateway/HM-C1 schema for this; it is strict and
+  versioned.
+- Therefore the honest positioning is: **Portmemo → DigitalMate profile JSON** is ready for the
+  web companion's import today; **chat handoff** is delivered as the pack text/attachment; native
+  memory import is a proposed future option, not a shipped integration.
+
 ## Chinese assistants as sources (for jiuwenswarm / DigitalMate onboarding)
 
 Market status checked 2026-12-17 (public help pages/press; verify in-product before promising):
