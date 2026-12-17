@@ -70,6 +70,18 @@ prompt kit ──copy──▶ old assistant ──paste/export──▶ parse p
   editable draft; parsing/building need the local server. `api/static.py` serves dist files and SPA
   fallbacks. Tests: Vitest for pure helpers, Playwright E2E (`web/e2e/app.spec.ts`) with trusted
   clicks, offline draft, and README screenshot capture.
+- **DigitalMate experience (GUI):** primary routes render inside a simulated DigitalMate phone
+  shell (BeeBou avatar, warm paper/terracotta theme, bottom tabs Import / Memory / History /
+  Service): `/` Import flow (source picker → tailored prompt + provider link → paste → review →
+  add), `/memory/:id` DigitalMate "About you" memory sheet, `/history` removable import history.
+  Technical tools live in a separate developer console under `/service` (MCP tokens, import
+  sessions/handoff packs + AI polish, audit/backup/settings). After a real import,
+  `GET /api/transfers/{id}/integrate/digitalmate` runs the deterministic DigitalMate memory
+  mapper (`connectors/digitalmate.build_digitalmate_memory`) and returns the populated
+  `MemoryProfile` with per-section item tracing; native DigitalMate writes plug into that mapping.
+- **First-run behaviour:** a fresh workspace is auto-provisioned with the fictional sample so the
+  GUI always opens inside DigitalMate, never on a landing page. The bundled UI reads prompts and
+  status from cache when offline and keeps the Import draft locally.
 - **Optional AI:** `application/ai_endpoint.py` holds the off-by-default guarded egress helper. Only
   two explicit user actions use it: Test connection (fixed “Reply with OK”, no user data) and
   Polish this handoff with AI (selected handoff text only; refused for handoffs containing private
