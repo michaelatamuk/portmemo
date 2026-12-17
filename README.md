@@ -1,5 +1,5 @@
 <div align="center">
-  <img src="docs/images/hero.png" alt="Portmemo — import memory from any AI assistant into DigitalMate" width="100%">
+  <img src="docs/images/hero-v2.png" alt="Portmemo — import memory from any AI assistant into DigitalMate" width="100%">
 </div>
 
 <h1 align="center">Portmemo</h1>
