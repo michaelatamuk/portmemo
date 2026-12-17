@@ -1,5 +1,17 @@
 # Changelog
 
+## v0.1.3 — 2026-12-17
+
+### Added
+
+- **DigitalMate first message (.md)** export for chat handoff: adds a reference-data header and enforces a 30,000-byte UTF-8 cap (headroom under native `message.send` 32 KiB); oversized packs return `handoff_too_large_for_digitalmate` with a budget hint.
+- PWA PNG icons (`icon-192.png`, `icon-512.png`, `icon-maskable-512.png`) in the manifest, `apple-touch-icon` and service-worker shell cache.
+
+### Changed
+
+- Removed dead modules (`store/frontmatter.py`, `core/dedupe.py`); docs record DigitalMate native/web memory findings and the jiuwenswarm agent-server protocol limitation.
+- Full trusted-click browser E2E verified (new transfer → parse → build → second handoff; zero console errors).
+
 ## v0.1.2 — 2026-12-17
 
 ### Fixed

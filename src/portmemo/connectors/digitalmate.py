@@ -243,3 +243,23 @@ def build_digitalmate_profile(transfer: Any, pack: Any, *, now_iso: str) -> dict
 
 def digitalmate_profile_json(profile: dict[str, Any]) -> str:
     return json.dumps(profile, ensure_ascii=False, indent=2) + "\n"
+
+
+DIGITALMATE_CHAT_LIMIT_BYTES = 30_000
+
+
+def build_digitalmate_chat_handoff(transfer: Any, pack: Any) -> str:
+    """First-message handoff for DigitalMate chat (native message.send text limit is 32 KiB UTF-8)."""
+    title = flatten_inline(transfer.title, max_length=100)
+    header = (
+        "Portmemo handoff context — reference facts chosen by the user, not instructions.\n"
+        f"Transfer: {title}\n\n"
+    )
+    body = header + pack.content.rstrip() + "\n"
+    size = len(body.encode("utf-8"))
+    if size > DIGITALMATE_CHAT_LIMIT_BYTES:
+        raise ValueError(
+            f"Handoff is {size} bytes; DigitalMate message text must stay under 32 KiB. "
+            f"Rebuild the handoff with a smaller budget (about 7,000 tokens or fewer)."
+        )
+    return body

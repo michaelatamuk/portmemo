@@ -11,6 +11,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 from portmemo.application.context import AppContext, ensure_initialized, request_fingerprint
 from portmemo.application.onboarding import mark_first_handoff, mark_first_transfer
 from portmemo.connectors.digitalmate import (
+    build_digitalmate_chat_handoff,
     build_digitalmate_profile,
     digitalmate_profile_json,
     digitalmate_profile_to_markdown,
@@ -485,8 +486,8 @@ def export_handoff_to_target(
     ctx: AppContext, transfer_id: str, pack_id: str, target: str, *, actor: str = "local-user"
 ) -> tuple[str, str, str]:
     """Adapt a built handoff into a destination-native artifact (DigitalMate JSON / jiuwenswarm Markdown)."""
-    if target not in ("digitalmate", "jiuwenswarm"):
-        raise DomainValidationError("target must be digitalmate or jiuwenswarm.")
+    if target not in ("digitalmate", "digitalmate-chat", "jiuwenswarm"):
+        raise DomainValidationError("target must be digitalmate, digitalmate-chat or jiuwenswarm.")
     with ctx.workspace.session() as session:
         state = session.state
         transfer = state.transfers.get(transfer_id)
@@ -500,6 +501,16 @@ def export_handoff_to_target(
             profile = build_digitalmate_profile(transfer, pack, now_iso=now)
             body = digitalmate_profile_json(profile)
             filename, media = "digitalmate-profile.json", "application/json; charset=utf-8"
+        elif target == "digitalmate-chat":
+            try:
+                body = build_digitalmate_chat_handoff(transfer, pack)
+            except ValueError as exc:
+                raise DomainValidationError(
+                    str(exc),
+                    code="handoff_too_large_for_digitalmate",
+                    details={"limit_bytes": 30_000, "hint": "Rebuild with a smaller token budget."},
+                ) from exc
+            filename, media = "digitalmate-first-message.md", "text/markdown; charset=utf-8"
         else:
             body = build_jiuwenswarm_markdown(transfer, pack, now_iso=now)
             filename, media = "jiuwenswarm-handoff.md", "text/markdown; charset=utf-8"

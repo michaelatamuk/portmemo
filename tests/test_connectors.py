@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
 from portmemo.api.app import create_app
@@ -86,6 +87,16 @@ def test_digitalmate_from_profile_and_backup_to_handoff(tmp_path: Path) -> None:
     assert len(profile["sections"]) >= 2 and profile["summary"]
     _fn, _media, md = transfers.export_handoff_to_target(ctx, result["id"], pack["id"], "jiuwenswarm")
     assert "## Portmemo handoff" in md and "Reference context supplied by the user" in md
+    _fn, _media, chat_md = transfers.export_handoff_to_target(ctx, result["id"], pack["id"], "digitalmate-chat")
+    assert chat_md.startswith("Portmemo handoff context") and "Portmemo context pack" in chat_md
+    assert len(chat_md.encode("utf-8")) <= 30_000
+    # oversized packs are rejected with a clear, actionable code (native message.send limit is 32 KiB)
+    from types import SimpleNamespace
+
+    from portmemo.connectors.digitalmate import build_digitalmate_chat_handoff
+
+    with pytest.raises(ValueError, match="smaller budget"):
+        build_digitalmate_chat_handoff(SimpleNamespace(title="Big"), SimpleNamespace(content="x" * 31_000))
     # integration through HTTP + jiuwenswarm filesystem source
     jiuwen = tmp_path / "jiuwenswarm_home"
     (jiuwen / "profile" / "agent" / "workspace" / "memory" / "atlas").mkdir(parents=True)

@@ -110,8 +110,12 @@ supported import path. A native deep-link/importer can consume the same JSON lat
   Portmemo facts via `runtime.remember(...)` / `replacePublicPersonaFacts(...)`.
 - **Native chat delivery today:** `message.send` accepts strict payloads with text ≤ 32 KiB; a
   compact handoff pack (≤ 32 KiB) or an attached `.md`/`.txt` file is the supported way to give the
-  assistant the context. Do not change the Mobile Gateway/HM-C1 schema for this; it is strict and
-  versioned.
+  assistant the context. Every built handoff has a **DigitalMate first message (.md)** download
+  (`/api/transfers/{id}/handoffs/{pack}/export/digitalmate-chat`) that adds a short
+  "Portmemo handoff context — reference facts…" header and enforces a hard 30,000-byte UTF-8 limit
+  (headroom under 32 KiB). If the pack is larger, Portmemo returns `handoff_too_large_for_digitalmate`
+  with a hint to rebuild with a smaller budget (about 7,000 tokens or fewer). Do not change the
+  Mobile Gateway/HM-C1 schema for this; it is strict and versioned.
 - Therefore the honest positioning is: **Portmemo → DigitalMate profile JSON** is ready for the
   web companion's import today; **chat handoff** is delivered as the pack text/attachment; native
   memory import is a proposed future option, not a shipped integration.
