@@ -99,11 +99,6 @@ Pick the assistant you have been talking to, copy its migration message, bring t
   </tr>
 </table>
 
-<p align="center">
-  <img src="docs/images/history.png" width="300" alt="Import history with View memory and Remove actions">
-</p>
-<p align="center"><sub><strong>History</strong> — view or remove any import.</sub></p>
-
 <sub>Captured from the fictional sample profile (Maya Chen).</sub>
 
 ---
