@@ -134,7 +134,7 @@ def seed_demo(session: Session, ctx: AppContext) -> None:
     )
     transfer = Transfer(
         id=new_id("tr"),
-        title="Demo transfer — ChatGPT → Claude (fictional Maya)",
+        title="Maya's memory from ChatGPT (fictional sample)",
         source_assistant=Assistant.CHATGPT,
         raw_markdown=parsed.sanitized_markdown,
         status=TransferStatus.BUILT,

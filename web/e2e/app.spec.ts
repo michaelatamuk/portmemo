@@ -5,7 +5,7 @@ import path from "node:path";
 const IMAGES_DIR = path.resolve(process.cwd(), "../docs/images");
 
 const SAMPLE_SNAPSHOT = `## Identity
-- The user is Maya Chen, a product strategy lead based in Lisbon.
+- Maya Chen is a product strategy lead based in Lisbon.
 
 ## Communication preferences
 - The user prefers concise, recommendation-first answers.
@@ -21,115 +21,134 @@ const SAMPLE_SNAPSHOT = `## Identity
 
 test.describe.configure({ mode: "serial" });
 
-test("first run: fictional demo onboarding, home and transfer screenshots", async ({ page }) => {
+test("DigitalMate phone opens with sample memory, memory sheet, history and screenshots", async ({ page }) => {
   fs.mkdirSync(IMAGES_DIR, { recursive: true });
   await page.goto("/");
-  await expect(page.getByRole("heading", { name: /Move your context to a new AI assistant/ })).toBeVisible();
-  await page.screenshot({ path: path.join(IMAGES_DIR, "welcome.png"), fullPage: true });
-  await page.getByTestId("try-demo").click();
-  await expect(page.getByRole("heading", { name: /Move your context\. Keep your memory where it belongs\./ })).toBeVisible();
-  await expect(page.getByText("Demo transfer — ChatGPT → Claude (fictional Maya)").first()).toBeVisible();
-  await page.screenshot({ path: path.join(IMAGES_DIR, "home.png"), fullPage: true });
+  await expect(page.getByTestId("dm-phone")).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Bring your memory to DigitalMate" })).toBeVisible();
+  // The GUI is a DigitalMate surface, never a landing page.
+  await expect(page.getByText("Move your context. Keep your memory where it belongs.")).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Copy message" })).toBeVisible();
+  for (const provider of ["ChatGPT", "Claude", "Gemini", "Meta Muse", "Kimi", "Doubao", "Qwen", "Yuanbao", "Wenxiaoyan", "Xiaoyi"]) {
+    await expect(page.locator(".provider-grid").getByText(provider, { exact: true }).first()).toBeVisible();
+  }
+  await page.screenshot({ path: path.join(IMAGES_DIR, "import.png") });
 
-  await page.getByRole("link", { name: "Open" }).first().click();
-  await expect(page.getByTestId("transfer-title")).toContainText("Demo transfer");
-  await expect(page.getByTestId("save-handoff")).toBeVisible();
-  await expect(page.getByTestId("built-pack")).toContainText("Portmemo context pack");
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: path.join(IMAGES_DIR, "transfer.png"), fullPage: true });
+  await page.locator(".dm-tabbar").getByRole("link", { name: "Memory" }).click();
+  await expect(page.getByTestId("dm-memory-profile")).toBeVisible();
+  await expect(page.getByTestId("dm-profile-name")).toHaveText("Maya Chen");
+  await expect(page.getByTestId("dm-memory-section").filter({ hasText: "Private — only you" })).toBeVisible();
+  await expect(page.getByTestId("dm-memory-section").filter({ hasText: "Communication style" })).toBeVisible();
+  await page.screenshot({ path: path.join(IMAGES_DIR, "memory.png") });
 
-  // Create a read-only MCP token through the real UI; it must be shown exactly once.
-  await page.locator("#token-label").fill("README screenshot agent");
-  await page.getByTestId("create-token").click();
-  await expect(page.getByTestId("raw-token-banner")).toContainText("psp_");
-  const bannerText = await page.getByTestId("raw-token-banner").innerText();
-  expect(bannerText).toMatch(/psp_[A-Za-z0-9_-]{20,}/);
+  await page.locator(".dm-tabbar").getByRole("link", { name: "History" }).click();
+  await expect(page.getByRole("heading", { name: "Everything you’ve brought in" })).toBeVisible();
+  await expect(page.getByTestId("history-card").filter({ hasText: "Maya's memory from ChatGPT (fictional sample)" })).toBeVisible();
+  await page.screenshot({ path: path.join(IMAGES_DIR, "history.png") });
+
+  await page.locator(".dm-tabbar").getByRole("link", { name: "Service" }).click();
+  await expect(page.getByRole("heading", { name: "The import engine behind DigitalMate" })).toBeVisible();
+  await expect(page.getByRole("link", { name: /MCP access/ })).toBeVisible();
+  await page.screenshot({ path: path.join(IMAGES_DIR, "service.png") });
 });
 
-test("new transfer: parse, review, build handoff and review screenshot", async ({ page, request }) => {
-  await page.goto("/#/new");
-  await expect(page.getByRole("heading", { name: /Copy over what your other AI already knows about you/ })).toBeVisible();
-  // All assistant tabs must use English product names when the UI is English.
-  for (const label of ["Canonical", "Chinese (general)", "Doubao", "Qwen", "Yuanbao", "Wenxiaoyan", "Xiaoyi"]) {
-    await expect(page.getByRole("button", { name: label, exact: true })).toBeVisible();
-  }
+test("import from ChatGPT: prompt, trusted-click parse, review, add to DigitalMate memory", async ({ page, context, request }) => {
+  await context.grantPermissions(["clipboard-read", "clipboard-write"]);
+  await page.goto("/#/");
+  await expect(page.getByRole("heading", { name: "Bring your memory to DigitalMate" })).toBeVisible();
+  await expect(page.getByTestId("import-prompt")).toContainText("migrate context from one AI assistant to another");
+  await page.getByTestId("copy-prompt").click();
+  await expect(page.getByTestId("toast")).toContainText("Message copied");
+  await expect(page.getByTestId("toast")).toBeHidden({ timeout: 8000 });
+  await expect(page.getByTestId("open-provider")).toHaveAttribute("href", "https://chatgpt.com/");
+
   await page.getByTestId("raw-input").fill(SAMPLE_SNAPSHOT);
   await page.getByTestId("parse-answer").click();
+  await expect(page.getByRole("heading", { name: "Choose what DigitalMate remembers" })).toBeVisible();
   await expect(page.getByTestId("candidate-row")).toHaveCount(6);
   await expect(page.getByText("secret removed").first()).toBeVisible();
-  // The raw textarea keeps the user's paste locally, but no parsed candidate may contain the secret.
+  await expect(page.getByText("inferred · confirm")).toBeVisible();
+  await expect(page.locator(".dm-screen")).not.toContainText("may be truncated");
+  await expect(page.locator('[data-testid="candidate-row"] input[type="checkbox"]:checked')).toHaveCount(4);
   const statements = await page
     .getByTestId("candidate-statement")
-    .evaluateAll((elements) => elements.map((element) => (element as HTMLInputElement).value));
+    .evaluateAll((elements) => elements.map((element) => (element as HTMLTextAreaElement).value));
   expect(statements.join(" ")).not.toContain("hunter2secret");
-  await expect(page.locator("main")).not.toContainText("may be truncated");
-  await expect(page.getByText("inferred · low confidence")).toBeVisible();
-  // Only explicit normal bullets start checked: 4 of 6 here (inferred and secret-touched are unchecked).
-  await expect(page.locator('[data-testid="candidate-row"] input[type="checkbox"]:checked')).toHaveCount(4);
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(250);
-  await page.screenshot({ path: path.join(IMAGES_DIR, "import-review.png"), fullPage: true });
+  // Live preview shows where DigitalMate will keep the selected memories.
+  const preview = page.getByTestId("dm-preview");
+  await expect(preview).toContainText("Maya Chen in DigitalMate");
+  await expect(preview).toContainText("Background");
+  await expect(preview).toContainText("Communication style");
+  await expect(preview).toContainText("Current focus");
+  await page.locator(".dm-screen").evaluate((element) => element.scrollTo(0, 0));
+  await page.screenshot({ path: path.join(IMAGES_DIR, "review.png") });
 
-  await page.getByTestId("build-transfer").click();
-  await expect(page).toHaveURL(/#\/transfer\/tr_[a-z0-9]+/);
-  const id = /\/transfer\/(tr_[a-z0-9]+)/.exec(page.url())?.[1];
-  expect(id).toBeTruthy();
-  await expect(page.getByTestId("transfer-title")).toContainText("ChatGPT → claude");
-  await expect(page.getByTestId("built-pack")).toContainText("Atlas");
-  await expect(page.getByTestId("built-pack")).toContainText("Portmemo context pack");
-  await expect(page.locator("body")).not.toContainText("hunter2secret");
-  const detail = await (await request.get(`/api/transfers/${id}`)).json();
-  expect(detail.items).toHaveLength(4);
-  expect(detail.packs).toHaveLength(1);
-  expect(detail.packs[0].pack_type).toBe("work");
+  await page.getByTestId("add-to-digitalmate").click();
+  await expect(page.getByTestId("done-panel")).toBeVisible();
+  await expect(page.getByRole("heading", { name: /You’re all set, Maya Chen/ })).toBeVisible();
+  await expect(page.getByTestId("dm-profile-name")).toHaveText("Maya Chen");
+  await expect(page.getByTestId("dm-memory-section").filter({ hasText: "Current focus" })).toContainText("Atlas");
+  await page.screenshot({ path: path.join(IMAGES_DIR, "done.png") });
+
+  const transfers = (await (await request.get("/api/transfers")).json()).transfers;
+  expect(transfers).toHaveLength(2);
+  const imported = transfers.find((transfer: { demo: boolean }) => !transfer.demo);
+  expect(imported.title).toContain("ChatGPT → DigitalMate");
+  expect(imported.item_count).toBe(4);
+  const detail = await (await request.get(`/api/transfers/${imported.id}`)).json();
   expect(JSON.stringify(detail)).not.toContain("hunter2secret");
+
+  await page.getByTestId("view-memory").click();
+  await expect(page).toHaveURL(new RegExp(`#/memory/${imported.id}`));
+  await expect(page.getByTestId("dm-memory-profile")).toBeVisible();
+  await expect(page.getByTestId("dm-memory-profile")).toContainText("From ChatGPT");
+  await expect(page.getByTestId("dm-profile-name")).toHaveText("Maya Chen");
+  await page.screenshot({ path: path.join(IMAGES_DIR, "memory.png") });
 });
 
-test("transfer session: build a second personal handoff and keep policy guards", async ({ page, request }) => {
-  await page.goto("/#/transfers");
-  await page.getByRole("link", { name: "Open transfer" }).first().click();
-  await expect(page).toHaveURL(/#\/transfer\/tr_[a-z0-9]+/);
-  const id = /\/transfer\/(tr_[a-z0-9]+)/.exec(page.url())?.[1];
-  await expect(page.getByTestId("save-handoff")).toBeVisible();
-  // Optional AI polish stays unavailable while the AI endpoint is off.
-  await expect(page.getByTestId("ai-polish")).toBeDisabled();
-  await page.getByTestId("handoff-purpose").selectOption("Personal admin");
-  await page.getByTestId("handoff-pack-type").selectOption("personal");
-  await expect(page.getByTestId("preview-pack")).toContainText("Purpose: Personal admin");
-  await expect(page.getByTestId("preview-pack")).toContainText("Context: Personal");
-  await page.getByTestId("save-handoff").click();
-  await expect(page.getByTestId("toast")).toContainText("Handoff saved.");
-  await expect(page.getByTestId("toast")).toBeHidden({ timeout: 8000 });
-  const detail = await (await request.get(`/api/transfers/${id}`)).json();
-  expect(detail.packs).toHaveLength(2);
-  expect(detail.packs[1]).toMatchObject({ purpose: "Personal admin", pack_type: "personal" });
-  await expect(page.getByRole("button", { name: /claude · Personal admin/ })).toBeVisible();
+test("history: remove an import from DigitalMate", async ({ page, request }) => {
+  await page.goto("/#/history");
+  await expect(page.getByTestId("history-card")).toHaveCount(2);
+  page.on("dialog", (dialog) => {
+    void dialog.accept();
+  });
+  const sampleCard = page.getByTestId("history-card").filter({ hasText: "fictional sample" });
+  await sampleCard.getByRole("button", { name: "Remove" }).click();
+  await expect(page.getByTestId("history-card")).toHaveCount(1, { timeout: 15_000 });
+  await expect(page.getByTestId("toast")).toContainText("Import removed");
+  const transfers = (await (await request.get("/api/transfers")).json()).transfers;
+  expect(transfers).toHaveLength(1);
+  expect(transfers[0].demo).toBe(false);
 });
 
-test("agents and settings pages render, audit is populated and screenshots are refreshed", async ({ page }) => {
-  await page.goto("/#/agents");
+test("service console: MCP token and import session detail with AI polish disabled", async ({ page }) => {
+  await page.goto("/#/service");
+  await expect(page.getByRole("heading", { name: "The import engine behind DigitalMate" })).toBeVisible();
+  await page.getByRole("link", { name: /MCP access/ }).click();
   await expect(page.getByRole("heading", { name: "MCP connections" })).toBeVisible();
-  await expect(page.getByText("README screenshot agent").first()).toBeVisible();
-  await expect(page.getByText("/mcp", { exact: false }).first()).toBeVisible();
-  await page.screenshot({ path: path.join(IMAGES_DIR, "agents.png"), fullPage: true });
 
-  await page.goto("/#/settings");
+  await page.goto("/#/service/sessions");
+  await page.getByRole("link", { name: "Open transfer" }).first().click();
+  await expect(page).toHaveURL(/#\/service\/sessions\/tr_[a-z0-9]+/);
+  await expect(page.getByTestId("built-pack")).toContainText("Portmemo context pack");
+  await expect(page.getByTestId("built-pack")).toContainText("Atlas");
+  await expect(page.getByTestId("ai-polish")).toBeDisabled();
+  await page.locator("#token-label").fill("DM service agent");
+  await page.getByTestId("create-token").click();
+  await expect(page.getByTestId("raw-token-banner")).toContainText("psp_");
+
+  await page.goto("/#/service/settings");
   await expect(page.getByRole("heading", { name: "Control, export, delete" })).toBeVisible();
-  await expect(page.getByText("Audit log")).toBeVisible();
   await expect(page.locator("table tbody tr").first()).toBeVisible();
-  await expect(page.getByText("What leaves your machine: nothing by default.")).toBeVisible();
-  await page.screenshot({ path: path.join(IMAGES_DIR, "settings.png"), fullPage: true });
 });
 
-test("offline PWA: cached shell loads and local draft is preserved", async ({ page, context }) => {
+test("offline PWA: DigitalMate shell and local draft survive an offline reload", async ({ page, context }) => {
   test.setTimeout(90_000);
-  await page.goto("/#/new");
+  await page.goto("/#/");
   await expect(page.getByTestId("raw-input")).toBeVisible();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
-  // Reload once so the service worker controls the page (and boot cache is populated).
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByTestId("raw-input")).toBeVisible();
   const draftText = "## Identity\n- The user is offline-ready and edits drafts on this device.\n";
@@ -137,9 +156,8 @@ test("offline PWA: cached shell loads and local draft is preserved", async ({ pa
   await page.waitForTimeout(150);
   await context.setOffline(true);
   await page.reload({ waitUntil: "domcontentloaded" });
-  await expect(page.locator(".offline-banner")).toBeVisible({ timeout: 20_000 });
+  await expect(page.locator(".dm-offline")).toBeVisible({ timeout: 20_000 });
   await expect(page.getByTestId("raw-input")).toHaveValue(draftText);
   await expect(page.getByTestId("parse-answer")).toBeDisabled();
-  await expect(page.getByTestId("build-transfer")).toHaveCount(0);
   await context.setOffline(false);
 });

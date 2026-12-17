@@ -26,6 +26,7 @@ from portmemo.core.errors import ConflictError, DomainValidationError, NotFoundE
 from portmemo.core.ids import is_valid_id, new_id, validate_scope
 from portmemo.core.models import (
     ASSISTANT_LABELS,
+    DESTINATION_LABELS,
     Assistant,
     Kind,
     MemoryRecord,
@@ -209,7 +210,7 @@ def build_transfer(
         ensure_initialized(session.state.profile)
         now = ctx.now_iso()
         items = _items_from_candidates(ctx, candidates, now)
-        clean_title = (title or "").strip() or f"{ASSISTANT_LABELS[assistant_enum]} → {request.destination.value} — {_date_label(ctx)}"
+        clean_title = (title or "").strip() or f"{ASSISTANT_LABELS[assistant_enum]} → {DESTINATION_LABELS[request.destination]} — {_date_label(ctx)}"
         transfer_id = new_id("tr")
         # The first handoff auto-selects only; private previews/nonces are not available before a transfer exists.
         clean_request = request.model_copy(update={"private_confirmation": None, "include_ids": [], "exclude_ids": [], "allow_private": False})

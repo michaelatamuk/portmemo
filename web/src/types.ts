@@ -237,6 +237,43 @@ export interface AISettingsView {
   note: string;
 }
 
+export interface DigitalMateMemoryItem {
+  id: string;
+  subject: string;
+  statement: string;
+  kind: string;
+  scope: string;
+  sensitivity: Sensitivity;
+  source: string;
+  inferred: boolean;
+}
+
+export interface DigitalMateMemorySection {
+  title: string;
+  body: string;
+  evidence: string;
+  item_ids: string[];
+  items: DigitalMateMemoryItem[];
+}
+
+export interface DigitalMateMemory {
+  transfer_id: string;
+  title: string;
+  source_assistant: string;
+  source_label: string;
+  created_at: string;
+  profile: {
+    name: string;
+    headline: string;
+    summary: string;
+    tags: string[];
+    mbti: string;
+    sections: { title: string; body: string; evidence?: string }[];
+  };
+  sections: DigitalMateMemorySection[];
+  stats: { items: number; sections: number; private: number; sensitive: number };
+}
+
 export interface HandoffRequestState {
   destination: DestinationKey;
   purpose: string;

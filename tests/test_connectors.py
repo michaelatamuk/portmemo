@@ -35,6 +35,35 @@ def make_ctx(tmp_path: Path):
     return build_context(Settings(home=tmp_path, port=8765), clock=FixedClock("2026-12-17T10:00:00+00:00"))
 
 
+def test_digitalmate_simulated_memory_integration_maps_every_item(tmp_path: Path) -> None:
+    from portmemo.connectors.digitalmate import build_digitalmate_memory
+
+    ctx = make_ctx(tmp_path)
+    onboarding.initialize(ctx, demo=True)
+    transfer_id = transfers.list_transfers(ctx)[0]["id"]
+    client = TestClient(create_app(ctx), base_url="http://127.0.0.1:8765")
+    response = client.get(f"/api/transfers/{transfer_id}/integrate/digitalmate")
+    assert response.status_code == 200
+    memory = response.json()
+    transfer = transfers.get_transfer(ctx, transfer_id)
+    source = transfer["source_assistant"]
+    profile = memory["profile"]
+    assert profile["name"] == "Maya Chen"
+    assert profile["headline"] and profile["summary"] and profile["tags"]
+    titles = [section["title"] for section in memory["sections"]]
+    assert "Background" in titles and "Communication style" in titles and "Current focus" in titles
+    assert "Private — only you" in titles  # private items stay visible in local memory, isolated
+    # Every active item is placed in exactly one DigitalMate memory section.
+    placed = [item_id for section in memory["sections"] for item_id in section["item_ids"]]
+    assert sorted(placed) == sorted(item["id"] for item in transfer["items"])
+    assert memory["stats"]["items"] == len(transfer["items"])
+    assert memory["source_assistant"] == source
+    # Pure function matches endpoint output for the same transfer.
+    with ctx.workspace.session() as session:
+        obj = session.state.transfers[transfer_id]
+        assert build_digitalmate_memory(obj)["profile"]["name"] == "Maya Chen"
+
+
 def test_chinese_prompt_kits_and_parser_aliases() -> None:
     keys = {k.key for k in PROMPT_KITS}
     assert {"canonical-zh", "kimi", "doubao", "qwen", "yuanbao", "wenxiaoyan", "xiaoyi"} <= keys

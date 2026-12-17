@@ -18,9 +18,11 @@ interface ErrorBody {
 
 export async function api<T>(path: string, options: { method?: string; body?: unknown; signal?: AbortSignal } = {}): Promise<T> {
   const method = (options.method ?? "GET").toUpperCase();
+  const isWrite = !["GET", "HEAD"].includes(method);
   const headers: Record<string, string> = {};
-  if (options.body !== undefined) headers["Content-Type"] = "application/json";
-  if (!["GET", "HEAD"].includes(method)) headers["X-Portmemo-Client"] = "web";
+  // Writes always declare JSON + the client header, even when the body is empty (DELETE, action POSTs).
+  if (isWrite || options.body !== undefined) headers["Content-Type"] = "application/json";
+  if (isWrite) headers["X-Portmemo-Client"] = "web";
   let response: Response;
   try {
     response = await fetch(path, {

@@ -34,14 +34,14 @@ export function TransfersPage({
       <div className="row between" style={{ margin: "34px 0 18px" }}>
         <div>
           <div className="eyebrow">History</div>
-          <h2 style={{ fontSize: 34, margin: "6px 0 4px" }}>Transfer sessions</h2>
+          <h2 style={{ fontSize: 34, margin: "6px 0 4px" }}>Import sessions</h2>
           <p className="muted" style={{ margin: 0 }}>
-            Working copies, not a memory vault. Delete any session or clear all of them.
+            Each DigitalMate import stored by the Portmemo service. Open one to inspect handoffs, exports and agent tokens.
           </p>
         </div>
         <div className="row">
-          <Link className="btn" to="/new">
-            New transfer
+          <Link className="btn btn--ghost" to="/">
+            Back to DigitalMate
           </Link>
           {transfers.length > 0 && (
             <button className="btn btn--ghost" onClick={clearAll} disabled={busy}>
@@ -53,9 +53,9 @@ export function TransfersPage({
       {transfers.length === 0 ? (
         <div className="card">
           <p className="muted">
-            No transfer sessions.{" "}
-            <Link className="link-btn" to="/new">
-              Start your first transfer
+            No imports yet.{" "}
+            <Link className="link-btn" to="/">
+              Import memory in DigitalMate
             </Link>
             .
           </p>
@@ -83,7 +83,7 @@ export function TransfersPage({
                 )}
               </p>
               <div className="row">
-                <Link className="btn btn--soft btn--sm" to={`/transfer/${transfer.id}`}>
+                <Link className="btn btn--soft btn--sm" to={`/service/sessions/${transfer.id}`}>
                   Open transfer
                 </Link>
               </div>

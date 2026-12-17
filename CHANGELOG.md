@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.3.0 — 2026-12-17
+
+DigitalMate-first product experience.
+
+### Changed
+
+- **The GUI is now a working DigitalMate preview, not a standalone site.** It renders inside a simulated DigitalMate phone (bee avatar, warm paper palette, terracotta accent, bottom tab bar) and drops the landing page / onboarding marketing screens. A fresh workspace opens directly inside DigitalMate with the fictional sample profile provisioned automatically.
+- **Import flow redesigned for DigitalMate:** choose a source assistant from provider cards → copy the tailored migration message and open the assistant → paste the reply in a chat-style composer → review memory cards with safe defaults and inline editing → live “DigitalMate will remember” preview → **Add to DigitalMate memory** → success sheet with the populated memory profile.
+- **Memory tab:** renders DigitalMate’s “About you” memory sheet — avatar, name, headline, personality pill, tags, summary and sections (Background, Communication style, Interests and preferences, Current focus, People, Boundaries and do-not-say, Tools and environment, Health and dietary, Other things to remember, Private — only you), populated from the real import.
+- **History tab:** imports shown as “Assistant → DigitalMate” with view-memory and remove actions.
+- **Service tab:** moved MCP/agent tokens, import sessions/handoff packs, audit log, encrypted backup, AI endpoint settings and the optional **Polish with AI** action behind a separate developer console, so the primary surface stays a DigitalMate user experience.
+- **README deleted and rewritten from scratch** as a 2026 product README: what Portmemo is for assistants and DigitalMate, the user flow, supported sources, privacy, quick start and development. Added `CREDITS.md` for BeeBou artwork (DigitalMate Web, Apache-2.0).
+
+### Added
+
+- **`GET /api/transfers/{id}/integrate/digitalmate`** — maps every imported item into DigitalMate memory sections (private items isolated) and returns the populated `MemoryProfile` plus tracing for each section. Backed by `connectors.digitalmate.build_digitalmate_memory` and covered by tests.
+- Provider metadata + live client-side DigitalMate section preview (`web/src/lib/dm.ts`), BeeBou components (`web/src/components/Dm.tsx`), phone shell (`web/src/components/Layout.tsx`), new `dm.css`.
+- Import titles now use the destination label (`ChatGPT → DigitalMate — 17 Dec 2026`); demo transfer title clarified as fictional sample.
+
+### Fixed
+
+- Web API client now sends `Content-Type: application/json` + `X-Portmemo-Client` on every write, including bodyless DELETE/action requests (history removal, token revoke, etc.).
+
 ## v0.2.0 — 2026-12-17
 
 Engineering-debt release: the UI is now the React/Vite PWA promised in the plan, with browser E2E, coverage gate, a real SDK MCP client test and a working optional AI feature.

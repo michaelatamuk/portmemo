@@ -4,7 +4,7 @@ import { api, downloadText, errorMessage, formatDate } from "../api/client";
 import { Badge, Pack, SectionTitle } from "../components/Layout";
 import { defaultHandoffRequest } from "../lib/offline";
 import type { AISettingsView, HandoffRequestState, PackPreview, SavedPack, Sensitivity, TransferDetail } from "../types";
-import { DESTINATIONS, PURPOSES } from "./NewTransferPage";
+import { DESTINATIONS, PURPOSES } from "../lib/dm";
 
 function itemTone(sensitivity: Sensitivity): "default" | "amber" | "red" {
   return sensitivity === "private" ? "red" : sensitivity === "sensitive" ? "amber" : "default";
@@ -171,7 +171,7 @@ export function TransferPage({
       await api(`/api/transfers/${id}`, { method: "DELETE" });
       await refresh();
       notify("Transfer deleted.");
-      navigate("/transfers");
+      navigate("/service/sessions");
     } catch (error) {
       notify(errorMessage(error), true);
     } finally {
@@ -251,7 +251,7 @@ export function TransferPage({
         <div className="banner banner--red" role="alert">
           {loadError}
         </div>
-        <Link className="btn btn--ghost btn--sm" to="/transfers">
+        <Link className="btn btn--ghost btn--sm" to="/service/sessions">
           Back to transfers
         </Link>
       </div>
@@ -282,7 +282,7 @@ export function TransferPage({
           </p>
         </div>
         <div className="row">
-          <Link className="btn btn--ghost btn--sm" to="/transfers">
+          <Link className="btn btn--ghost btn--sm" to="/service/sessions">
             All transfers
           </Link>
           <button className="btn btn--danger btn--sm" onClick={deleteTransfer} disabled={busy !== null} data-testid="delete-transfer">

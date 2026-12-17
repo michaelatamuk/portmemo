@@ -133,6 +133,20 @@ def deliver_jiuwenswarm(transfer_id: str, pack_id: str, request: Request) -> dic
     return transfers.deliver_handoff_to_jiuwenswarm(_ctx(request), transfer_id, pack_id)
 
 
+@router.get("/transfers/{transfer_id}/integrate/digitalmate")
+def integrate_digitalmate(transfer_id: str, request: Request) -> dict[str, Any]:
+    """Return the simulated DigitalMate memory sheet populated from this real import."""
+    from portmemo.connectors.digitalmate import build_digitalmate_memory
+    from portmemo.core.errors import NotFoundError
+
+    ctx = _ctx(request)
+    with ctx.workspace.session() as session:
+        transfer = session.state.transfers.get(transfer_id)
+        if transfer is None:
+            raise NotFoundError("Transfer not found.")
+        return build_digitalmate_memory(transfer)
+
+
 @router.post("/transfers/{transfer_id}/handoffs/{pack_id}/ai-polish")
 def polish_handoff(transfer_id: str, pack_id: str, request: Request) -> dict[str, Any]:
     from portmemo.application import ai_endpoint

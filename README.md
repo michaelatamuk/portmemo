@@ -2,165 +2,148 @@
 
 [![CI](https://github.com/michaelatamuk/portmemo/actions/workflows/ci.yml/badge.svg)](https://github.com/michaelatamuk/portmemo/actions/workflows/ci.yml)
 ![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-1f6feb)
+![React 19](https://img.shields.io/badge/React-19-149eca)
+![MCP ready](https://img.shields.io/badge/MCP-ready-995f4c)
 ![License MIT](https://img.shields.io/badge/license-MIT-2ea043)
-![Status v0.1.0](https://img.shields.io/badge/status-v0.1.0-1f5c4a)
+![Version 0.3.0](https://img.shields.io/badge/version-0.3.0-2f7754)
 
-**Portmemo moves your context from one AI assistant to another — cleanly, safely, and without becoming another memory silo.**
+### Memory import for AI assistants.
 
-Portmemo is a local context-transfer wizard, not a memory vault. You paste what an old assistant knows about you, choose what moves, and get a clean, budgeted handoff pack for the next assistant. Transfer sessions are local working copies you can delete at any time. MCP tokens are read-only and bound to one built transfer.
+**Your new assistant should know you on day one.**
 
-## What it does
+Portmemo is the layer AI assistants embed to bring a user’s memory with them: from ChatGPT, Claude, Gemini, Meta Muse, Copilot, Kimi, Doubao, Qwen, Yuanbao, Wenxiaoyan, Xiaoyi, jiuwenswarm — from wherever they have been talking — into the assistant they are starting with.
 
-1. **Copy a prompt** into the AI you have been using (ChatGPT, Claude, Gemini, Meta Muse, Copilot, or a custom assistant).
-2. **Paste the answer** back. Portmemo parses the Markdown snapshot, flags `(inferred)` bullets and removes likely secrets before storing anything.
-3. **Choose what moves.** Only explicit, normal-sensitivity items start checked. You can edit, keep or drop each item; sensitive, inferred and secret-flagged items start unchecked.
-4. **Build a handoff** for the new assistant: destination, purpose, work/personal context, token budget. `private` is never included in work handoffs; `sensitive` is never auto-selected; personal packs need a fresh preview confirmation for private items.
-5. **Copy, download, or hand off over MCP** (`get_context`, `search_items`). Delete the transfer when done — tokens bound to it stop working.
+The first integration is **DigitalMate**. The bundled web app is a working preview of that experience: a real DigitalMate surface where a user brings in what another AI knows about them, chooses what to keep, and watches it settle into DigitalMate’s own memory.
 
-## Screenshots (fictional demo data)
+<p align="center">
+  <img src="docs/images/import.png" width="290" alt="Bring your memory to DigitalMate" />
+  <img src="docs/images/review.png" width="290" alt="Choose what DigitalMate remembers" />
+  <img src="docs/images/memory.png" width="290" alt="DigitalMate memory after import" />
+</p>
+<p align="center">
+  <img src="docs/images/done.png" width="290" alt="Memory imported" />
+  <img src="docs/images/history.png" width="290" alt="Import history" />
+  <img src="docs/images/service.png" width="290" alt="Portmemo Service" />
+</p>
 
-| Home | Import review — choose what moves |
-| --- | --- |
-| ![Home](docs/images/home.png) | ![Import review](docs/images/import-review.png) |
+---
 
-| Transfer session — built handoff & new handoff | Agents — MCP connections |
-| --- | --- |
-| ![Transfer](docs/images/transfer.png) | ![Agents](docs/images/agents.png) |
+## One flow. Every assistant.
 
-Captured by the Playwright E2E suite (`web/e2e/app.spec.ts`) against the React + Vite PWA with the
-fictional Maya demo — trusted mouse clicks, zero console errors, including an offline-draft PWA
-scenario. CI rebuilds the bundle and re-runs these browser tests on every push.
+1. **Choose where you’ve been talking.** ChatGPT, Claude, Gemini, Meta Muse, Copilot, Kimi, Doubao, Qwen, Yuanbao, Wenxiaoyan, Xiaoyi, jiuwenswarm or an existing DigitalMate profile.
+2. **Ask in one click.** Portmemo prepares the right migration message for that assistant. Copy it, jump to the assistant, paste, and bring the answer back. For assistants with an export or a local workspace, Portmemo reads it directly.
+3. **Choose what DigitalMate remembers.** Every memory is shown as a card — editable, keepable, droppable. Inferred items are marked for confirmation, sensitive items are highlighted, and likely secrets are removed before the user ever sees them.
+4. **Memory, in its place.** Portmemo maps the chosen memories into DigitalMate’s own memory sheet: **Background, Communication style, Interests and preferences, Current focus, People, Boundaries and do-not-say, Tools and environment, Health and dietary, Other things to remember** and a local-only **Private** section. The user lands on a ready DigitalMate that already knows them.
 
-## Quick start (Windows PowerShell)
+After import, DigitalMate shows what it remembers in **Memory**, keeps a removable **History** of what was brought in, and the import is real: the stored snapshot, the chosen memories and the mapping all come from the actual reply. Any write integrations into DigitalMate’s native stores plug straight into the same mapping.
+
+---
+
+## Built for assistants
+
+Portmemo is a small, embeddable product made of three parts:
+
+| Layer | What it gives an assistant |
+|---|---|
+| **Import engine** | Provider-tailored prompts, Markdown/JSON extraction, secret redaction, sensitivity hints, review rules and a deterministic memory mapper. |
+| **Integration surface** | REST API and an embeddable import flow. First-class adapters for DigitalMate (`MemoryProfile`, profile/backup JSON, DigitalMate memory sections) and jiuwenswarm (`USER.md`, project memory, daily notes). |
+| **Preview & service console** | The DigitalMate phone preview in this repo, plus MCP access, import-session inspection, audit, encrypted backup and an optional AI endpoint under **Service**. |
+
+**DigitalMate memory model.** Imported memories populate the same `MemoryProfile` shape DigitalMate already uses — `name`, `headline`, `summary`, `tags`, `mbti`, `sections[]` — and every section is traceable to the item it came from. Private items are kept in a dedicated section on the device and are never exposed to agents.
+
+**MCP for agents.** A user can grant a coding agent read-only access to one imported profile. The agent calls `get_context` and `search_items` with a scoped, revocable token; private memories never leave the device, and the token stops working the moment the import is removed.
+
+---
+
+## Supported sources
+
+| Assistant | How Portmemo brings the memory in |
+|---|---|
+| **ChatGPT** | Ready-to-send migration message → paste reply |
+| **Claude** | Project-aware migration message → paste reply |
+| **Gemini** | Personal-context migration message → paste reply |
+| **Meta Muse** | Muse-tailored migration message → paste reply |
+| **Copilot** | Copilot-tailored migration message → paste reply |
+| **Kimi** | Chinese Memory Space message → paste reply / export |
+| **Doubao** | Chinese migration message (豆包记忆) → paste reply |
+| **Qwen** | Chinese migration message (千问记忆) → paste reply |
+| **Yuanbao** | Chinese migration message (元宝) → paste reply |
+| **Wenxiaoyan** | Chinese migration message (文心/文小言) → paste reply |
+| **Xiaoyi** | Chinese migration message (小艺) → paste reply |
+| **DigitalMate** | Profile JSON or DigitalMate Web backup — read directly |
+| **jiuwenswarm** | Local workspace (`USER.md`, project `MEMORY.md`, daily notes) — read directly |
+
+Portmemo recognises both English and Chinese section headings and inferred markers (`(inferred)` / `(推断)`), so answers come through in the language the assistant replied in.
+
+---
+
+## Private by design
+
+- **Local first.** Everything — memories, imports, mapping, audit — lives on the user’s machine. No account, no cloud, no telemetry.
+- **The user chooses every memory.** Nothing is added silently. Inferred facts are confirmed, sensitive facts are flagged, private facts stay on-device.
+- **Secrets are removed before review.** Passwords, tokens, private keys, payment cards and government IDs are redacted before a reply is shown or stored.
+- **No private memory for agents.** MCP tokens are read-only, bound to one import, hashed at rest and revocable. Private items are never served.
+- **Optional AI, explicit only.** Polish a handoff with the user’s own OpenAI-compatible endpoint when they ask for it; the result is reviewed by the user, saved only if they choose, and audited. Off by default.
+
+---
+
+## Quick start
 
 ```powershell
-cd C:\Workspace\openjiuwen-trc\portmemo
+git clone https://github.com/michaelatamuk/portmemo.git
+cd portmemo
 py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m pip install -e .
 .\.venv\Scripts\portmemo.exe serve
 ```
 
-Open **http://127.0.0.1:8765**. No Node build is needed for the bundled UI. `portmemo init --demo` seeds a clearly fictional Maya transfer for exploration.
+Open **http://127.0.0.1:8765**. The first run opens DigitalMate with a fictional sample profile already in place, so you can explore **Import**, **Memory**, **History** and the **Service** console immediately.
 
-For development, set `PYTHONPATH` to empty before running commands (a global `PYTHONPATH` can shadow packages), and use `PYTHONUTF8=1`.
+**Run your own import:** open **Import**, choose the assistant you have been using, copy the message, paste it there, bring the answer back, review the memories and tap **Add to DigitalMate**.
 
-### Web development (React + TypeScript + Vite PWA)
+**Try the service console:** the **Service** tab opens the engine room — MCP access for agents, import sessions with handoff packs and exports, audit, encrypted backup/restore and the optional AI endpoint.
 
-The committed UI bundle in `src/portmemo/api/static/dist/` is built from `web/` with React 19,
-TypeScript, Vite and `vite-plugin-pwa` (Workbox precache of the shell only; API/MCP are never cached).
-Offline support covers the app shell plus local drafting: “New transfer” drafts are saved in
-`localStorage`, survive an offline reload, and parsing/building resume when the local server is back.
+Environment: `PORTMEMO_HOME` (default `~/.portmemo`), `PORTMEMO_HOST` (default `127.0.0.1`), `PORTMEMO_PORT` (default `8765`), `PORTMEMO_AI_API_KEY` for the optional AI endpoint. Remote deployment behind Caddy + Cloudflare Tunnel is documented in [deploy/cloudflared.md](deploy/cloudflared.md).
+
+---
+
+## Develop
 
 ```powershell
+# Python: service, API, MCP, CLI
+.\.venv\Scripts\python.exe -m ruff check src tests
+.\.venv\Scripts\python.exe -m mypy
+.\.venv\Scripts\python.exe -m pytest -q --cov=portmemo --cov-report=term-missing   # coverage gate 67%
+.\.venv\Scripts\lint-imports.exe
+
+# Web: React 19 + TypeScript + Vite PWA
 cd web
 npm.cmd ci
-npm.cmd run dev        # http://localhost:5173, proxies /api to 127.0.0.1:8765
+npm.cmd run dev        # http://localhost:5173 (proxies /api to 127.0.0.1:8765)
 npm.cmd run typecheck
 npm.cmd run test       # Vitest + Testing Library
 npm.cmd run build      # writes ../src/portmemo/api/static/dist
-npm.cmd run e2e        # Playwright: trusted-click flow, policy guards, offline draft, screenshots
+npm.cmd run e2e        # Playwright: import flow, memory, history, service console, offline draft
 ```
 
-For `npm run dev`, start `portmemo serve` with `PORTMEMO_ALLOWED_ORIGINS=http://localhost:5173` so
-browser writes pass the CSRF origin check. On Windows Playwright uses system Edge (`msedge`); in CI
-it installs Chromium. `npm.cmd run e2e` starts its own server on `127.0.0.1:8787` with a temporary
-`PORTMEMO_HOME`, and writes the README screenshots to `docs/images/`.
+The E2E suite writes the README screenshots into `docs/images/`. CI runs the Python checks on Ubuntu and Windows, the web job (typecheck, Vitest, build drift, Playwright Chromium, screenshot artifact) and a secret scan.
 
-## CLI
+**Project layout**
 
 ```text
-portmemo serve [--host 127.0.0.1 --port 8765] [--no-mcp]
-portmemo init [--demo]
-portmemo status
-portmemo import snapshot.md --from chatgpt --to claude --purpose "New work project" [--accept-ready]
-portmemo handoff tr_... --to claude --purpose "New work project" --budget 1500 [--save] [--out pack.md]
-portmemo export --format json|markdown --out portmemo-export
-$env:PORTMEMO_BACKUP_PASSWORD = "..."; portmemo backup-cmd --out backup.json
-$env:PORTMEMO_BACKUP_PASSWORD = "..."; portmemo restore backup.json --confirm replace
-portmemo mcp --stdio [--transfer tr_...] [--allow-sensitive]
-portmemo doctor
-portmemo reindex
+src/portmemo/core/          extraction, secrets, policy, pack composer, crypto
+src/portmemo/store/         plain-file transactions, journal recovery, SQLite index
+src/portmemo/connectors/    DigitalMate + jiuwenswarm adapters and memory mapping
+src/portmemo/application/   imports, handoffs, tokens, backup, AI polish, MCP service
+src/portmemo/api/           FastAPI service + built React PWA
+src/portmemo/interfaces/    CLI + MCP (streamable HTTP + stdio)
+web/                        React 19 + TypeScript + Vite PWA, Playwright E2E
+prompts/                    migration messages for every supported assistant (EN + ZH)
+docs/                       architecture, decisions, integrations, screenshots
 ```
 
-## Native connectors and Chinese sources
+---
 
-- **jiuwenswarm → Portmemo:** web UI `Load from local jiuwenswarm` reads `USER.md`, project `MEMORY.md` and recent `daily_memory` files (path from `PORTMEMO_JIUWENSWARM_HOME` / `JIUWENSWARM_DATA_DIR`, default `~/.jiuwenswarm`). No core changes, no session scraping.
-- **Portmemo → jiuwenswarm:** every handoff downloads a merge-ready `jiuwenswarm-handoff.md` (`USER.md`/`MEMORY.md` fragment plus chat-ready pack), and a built handoff has an explicit **Append to local jiuwenswarm USER.md** action that backs up `USER.md` first and appends a marker-delimited Portmemo section atomically.
-- **DigitalMate → Portmemo:** paste a DigitalMate profile JSON or DigitalMate Web backup JSON; only the memory profile is converted.
-- **Portmemo → DigitalMate:** every handoff downloads a `digitalmate-profile.json` in the MemoryProfile contract accepted by DigitalMate's *Import profile* flow (only handoff-selected items; private never), plus a `DigitalMate first message (.md)` chat handoff capped at 30,000 bytes for native `message.send` (≤32 KiB) or attachment.
-- **Chinese sources:** prompt kits in `prompts/` for Kimi, Doubao (豆包), Qwen (千问), Yuanbao (元宝), Wenxiaoyan (文心/文小言), Xiaoyi (小艺) plus a Chinese canonical prompt; parser accepts Chinese section headings and `(推断)`/`（推断）`.
+## License & credits
 
-Details and market notes: [docs/integrations.md](docs/integrations.md).
-
-## MCP for agents
-
-Each token is bound to one transfer session, read-only, hashed at rest and revocable. Create one in a built transfer's **Hand off to an agent** section.
-
-- **HTTP:** `POST/GET http://127.0.0.1:8765/mcp` with `Authorization: Bearer <token>` and `Accept: application/json, text/event-stream`.
-- **Stdio:** `portmemo mcp --stdio --transfer tr_...` (local OS trust; not token-scoped).
-
-Tools:
-
-- `get_context(purpose, destination="generic", budget=None, budget_mode="tokens", pack_type="work")` — freshly composed handoff pack from this transfer; private/sensitive items are never included.
-- `search_items(query, scope=None)` — search this transfer's curated items; private never returned; sensitive only with the token's sensitive grant.
-
-There are no write, delete, proposal or config tools. A coding agent cannot change your data.
-
-## Optional AI polish (off by default)
-
-Core transfers never call a model. If you explicitly configure an OpenAI-compatible endpoint in
-**Audit & settings** (key via `PORTMEMO_AI_API_KEY`, URL/model in settings; HTTPS or loopback only),
-a built handoff gets a **Polish with AI** action. It sends only that handoff’s selected text (never
-private items; private-containing handoffs are rejected), returns a reviewable/editable copy without
-saving or changing anything, redacts detected secrets from the output, and audits `egress.ai_polish`
-without storing content. **Test connection** sends a fixed “Reply with OK” with no user data.
-
-## Privacy and security
-
-- **Nothing leaves your machine by default.** No account, telemetry or phone-home. Outbound calls happen only for explicit optional AI-endpoint actions you trigger (Test connection, Polish with AI).
-- Vault files are plaintext JSON files under `~/.portmemo` (or `PORTMEMO_HOME`); SQLite is a disposable index rebuilt after every committed mutation. Use OS full-disk encryption for at-rest device protection.
-- Local writes require `X-Portmemo-Client: web` plus JSON content type and same-origin checks. Host allowlist, CSP/security headers, body limits, path validation and `no-store` on API/MCP responses are enforced.
-- Remote/LAN binding requires `PORTMEMO_AUTH_TOKEN`, `PORTMEMO_ALLOWED_HOSTS` and either `PORTMEMO_TLS_TERMINATED=1` behind a TLS proxy/tunnel or explicit `PORTMEMO_ALLOW_INSECURE_LAN=1`. Prefer a TLS tunnel to loopback.
-- Secrets: likely passwords, tokens, private keys, payment cards and SSNs are redacted before snapshot persistence; this is best-effort, not a guarantee.
-- MCP tokens are shown once, stored only as SHA-256 hashes, rate-limited, and revoked when the transfer is deleted.
-
-See [docs/plan.md](docs/plan.md), [PRIVACY.md](PRIVACY.md), [SECURITY.md](SECURITY.md) and [docs/critiques.md](docs/critiques.md).
-
-## Project shape
-
-```text
-src/portmemo/core/          pure rules: models, parser, secret guard, pack policy/composer, crypto
-src/portmemo/store/         validated paths, atomic files, journaled coordinator, disposable SQLite index
-src/portmemo/connectors/    DigitalMate / jiuwenswarm source + destination adapters
-src/portmemo/application/   use cases: transfers, tokens, backup, export, AI polish, MCP service, demo
-src/portmemo/api/           FastAPI app, middleware, routes, built React PWA served as static dist
-src/portmemo/interfaces/    CLI and MCP adapter (stateless JSON HTTP + stdio)
-web/                        React 19 + TypeScript + Vite PWA, Vitest tests, Playwright E2E + screenshots
-prompts/                    canonical migration prompt, assistant variants (English + Chinese)
-docs/                       plan, critiques, integrations, architecture, ADRs, screenshots
-```
-
-## Status — v0.2.0
-
-Released and deployed. **CI is green on Ubuntu and Windows**, now including:
-
-- Python: ruff, mypy, import-linter, **pytest with coverage gate (≥67%, branch coverage)**, gitleaks. pytest includes parser/secret/policy/transfer/crypto/API tests, an **official MCP SDK client** streamable-HTTP round trip with revocation, and mocked-transport tests for the optional AI endpoint and AI polish.
-- Web job: `npm ci`, `tsc --noEmit`, **Vitest**, production build, **committed bundle drift check**, **Playwright E2E** (trusted clicks, policy guards, offline PWA draft) and upload of `docs/images` screenshots as an artifact.
-
-Working today:
-
-- **React 19 + TypeScript + Vite PWA** (Workbox precache of shell/assets only; `/api` and `/mcp` never cached). Offline shell + locally persisted New-transfer draft, with cached boot fallback and offline banner.
-- Prompt kits (English + Chinese for Kimi, Doubao, Qwen, Yuanbao, Wenxiaoyan, Xiaoyi), deterministic Markdown parser, secret guard, review UI with safe defaults, work/personal policy, budgeted handoff packs.
-- DigitalMate MemoryProfile import/export + 30 KB first-message export; jiuwenswarm read + append to `USER.md` with backup.
-- MCP streamable HTTP (stateless JSON) with read-only per-transfer tokens, rate limits, revocation, plus stdio.
-- Optional **Polish with AI** on a built handoff (explicit call only, private handoffs blocked, reviewable copy not saved, output redacted, audit `egress.ai_polish`); off by default.
-- Journaled plain-file storage, disposable SQLite index, export/import, encrypted backup/restore, audit, CLI, deployment helper `deploy/portmemo-start.sh`.
-
-Known limits (honest):
-
-- Native HarmonyOS DigitalMate memory import remains a future option; Portmemo emits the shared MemoryProfile JSON + chat first-message Markdown.
-- Offline PWA support is shell + local drafting; parsing/building handoffs still needs the local server.
-- Quick-tunnel deployments get a new hostname on tunnel restart and are not systemd units (use the restart helper; a named tunnel is the stable path).
-- Secret detection is best-effort; vault files are plaintext at rest (use full-disk encryption).
-
-See [CHANGELOG.md](CHANGELOG.md) and the [latest release](https://github.com/michaelatamuk/portmemo/releases/latest). Everything is local-first and MIT licensed.
+MIT © Portmemo contributors. BeeBou artwork is used from the DigitalMate Web project (Apache-2.0); see [CREDITS.md](CREDITS.md).
