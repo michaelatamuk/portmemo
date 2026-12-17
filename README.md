@@ -17,6 +17,19 @@ Portmemo is a local context-transfer wizard, not a memory vault. You paste what 
 4. **Build a handoff** for the new assistant: destination, purpose, work/personal context, token budget. `private` is never included in work handoffs; `sensitive` is never auto-selected; personal packs need a fresh preview confirmation for private items.
 5. **Copy, download, or hand off over MCP** (`get_context`, `search_items`). Delete the transfer when done — tokens bound to it stop working.
 
+## Screenshots (fictional demo data)
+
+| Home | Import review — choose what moves |
+| --- | --- |
+| ![Home](docs/images/home.png) | ![Import review](docs/images/import-review.png) |
+
+| Transfer session — built handoff & new handoff | Agents — MCP connections |
+| --- | --- |
+| ![Transfer](docs/images/transfer.png) | ![Agents](docs/images/agents.png) |
+
+Captured against the bundled UI with the fictional Maya demo via Playwright + system Edge (zero
+console errors; token creation and parse/review flows exercised in a real browser).
+
 ## Quick start (Windows PowerShell)
 
 ```powershell
@@ -109,7 +122,7 @@ Working today:
 Known limits (honest):
 
 - Native HarmonyOS DigitalMate memory import is a future option; Portmemo emits the shared MemoryProfile JSON accepted by DigitalMate Web.
-- The bundled UI is a dependency-free static SPA rather than React/Vite; there is no Playwright screenshot suite yet.
+- The bundled UI is a dependency-free static SPA rather than React/Vite. A real-browser smoke pass and README screenshots were captured locally with Playwright + Edge; browser e2e is not yet part of CI.
 - Quick-tunnel deployments get a new hostname on tunnel restart and are not systemd units (use the restart helper; a named tunnel is the stable path).
 - Secret detection is best-effort; vault files are plaintext at rest (use full-disk encryption).
 

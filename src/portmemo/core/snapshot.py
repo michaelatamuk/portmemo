@@ -410,7 +410,10 @@ def _parse_markdown(text: str, warnings: list[ParseWarning]) -> tuple[list[Candi
             )
         summaries.append(section.summaries)
         last_line = next((ln for ln in reversed(lines) if ln.strip()), "")
-        if last_line and (last_line.lstrip().startswith(("-", "*", "+")) or re.match(r"^\s*\d+[.)]\s", last_line)):
+        is_bullet = bool(last_line.lstrip().startswith(("-", "*", "+")) or re.match(r"^\s*\d+[.)]\s", last_line))
+        bullet_text = _INFERRED_RE.sub("", last_line.strip()).rstrip()
+        # A complete final bullet is the normal shape of an answer; only flag one that clearly stops mid-sentence.
+        if last_line and is_bullet and not re.search(r"[.!?。！？)\]）)]$", bullet_text):
             warnings.append(
                 ParseWarning(code="trailing_bullet", message="The answer may be truncated: it ends with an unfinished bullet.")
             )
