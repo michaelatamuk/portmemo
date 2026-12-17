@@ -32,7 +32,28 @@ def test_python_packages_have_init() -> None:
 
 def test_bundled_ui_and_prompts_exist() -> None:
     dist = SRC / "api" / "static" / "dist"
-    for name in ("index.html", "app.js", "styles.css", "manifest.webmanifest", "sw.js"):
+    for name in ("index.html", "manifest.webmanifest", "sw.js", "registerSW.js"):
         assert (dist / name).is_file(), f"missing bundled UI file: {name}"
-    for name in ("migrate.md", "chatgpt.md", "claude.md", "gemini.md", "meta-muse.md", "copilot.md", "evidence.md"):
+    assets = dist / "assets"
+    assert assets.is_dir(), "missing Vite assets directory"
+    assert list(assets.glob("index-*.js")), "missing built JS bundle"
+    assert list(assets.glob("index-*.css")), "missing built CSS bundle"
+    for icon in ("icon.svg", "icon-192.png", "icon-512.png", "icon-maskable-512.png"):
+        assert (dist / "icons" / icon).is_file(), f"missing PWA icon: {icon}"
+    for name in (
+        "migrate.md",
+        "migrate-zh.md",
+        "chatgpt.md",
+        "claude.md",
+        "gemini.md",
+        "meta-muse.md",
+        "copilot.md",
+        "evidence.md",
+        "kimi.md",
+        "doubao.md",
+        "qwen.md",
+        "yuanbao.md",
+        "wenxiaoyan.md",
+        "xiaoyi.md",
+    ):
         assert (ROOT / "prompts" / name).is_file(), f"missing prompt kit: {name}"

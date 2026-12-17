@@ -12,7 +12,7 @@
 | MCP tokens | `<PORTMEMO_HOME>/state/tokens.json` — SHA-256 hash only, raw token shown once | No |
 | Audit log | `<PORTMEMO_HOME>/state/audit.jsonl` — hash-chained, no memory text, queries or secrets | No |
 | Local metrics | Computed from files/audit on demand; demo data excluded | No |
-| Optional AI endpoint settings | `<PORTMEMO_HOME>/state/settings.json`; API key only from `PORTMEMO_AI_API_KEY` env | Only on an explicit **Test connection** (fixed `Reply with OK`, no user data) |
+| Optional AI endpoint settings | `<PORTMEMO_HOME>/state/settings.json`; API key only from `PORTMEMO_AI_API_KEY` env | Only on explicit actions you trigger: **Test connection** (fixed `Reply with OK`, no user data) or **Polish with AI** (the selected handoff text, never private items; result is not saved) |
 | Disposable index | `<PORTMEMO_HOME>/index/portmemo.sqlite3` | No; safe to delete |
 
 ## What you share when you hand off

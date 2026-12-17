@@ -25,11 +25,29 @@ Run the checks before opening a PR:
 $env:PYTHONPATH=''
 .\.venv\Scripts\python.exe -m ruff check src tests
 .\.venv\Scripts\python.exe -m mypy
-.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe -m pytest -q --cov=portmemo --cov-report=term-missing
 .\.venv\Scripts\lint-imports.exe
+
+cd web
+npm.cmd ci
+npm.cmd run typecheck
+npm.cmd run test
+npm.cmd run build              # rebuild the committed bundle in src/portmemo/api/static/dist
+npm.cmd run e2e                # Playwright; starts its own server on 127.0.0.1:8787
 ```
 
-On Linux/macOS use `lint-imports`; `mypy` must be clean on both Linux and Windows (the CI matrix checks both).
+On Linux/macOS use `lint-imports`; `mypy` must be clean on both Linux and Windows (the CI matrix
+checks both). The coverage gate is 67% (branch coverage, excluding the built static bundle).
+Playwright uses system Edge on Windows locally (`msedge`) and Chromium in CI; screenshots written by
+the E2E suite land in `docs/images/`. Commit the rebuilt bundle whenever `web/` changes — CI checks
+it for drift.
+
+### AI endpoint safety
+
+The optional AI endpoint is off by default. Any AI-assisted action must be an explicit human click,
+must not include private items, must not write to transfers/items/settings automatically, and must
+audit metadata only (no prompt/response content). Tests use `httpx.MockTransport`; never call a real
+model in CI.
 
 ## Where things go
 

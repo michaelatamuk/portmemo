@@ -1,5 +1,28 @@
 # Changelog
 
+## v0.2.0 — 2026-12-17
+
+Engineering-debt release: the UI is now the React/Vite PWA promised in the plan, with browser E2E, coverage gate, a real SDK MCP client test and a working optional AI feature.
+
+### Changed
+
+- **UI rewritten in React 19 + TypeScript + Vite 8** (`web/`), built to `src/portmemo/api/static/dist/` by `npm run build` and committed so `pip install -e .` still serves the UI without Node. VitePWA (Workbox) precaches only the shell/assets; `/api` and `/mcp` are never cached. Playwright drives system Edge locally and Chromium in CI.
+- **Offline PWA:** shell + boot cache + locally persisted New-transfer draft survive an offline reload; an offline banner explains that parsing/building need the local server. Drafts resume when back online.
+- Python coverage gate (`fail_under = 67`, branch coverage) wired into CI on Ubuntu and Windows.
+
+### Added
+
+- **Optional AI polish:** with the off-by-default AI endpoint enabled, a built handoff has “Polish with AI”. It sends only that handoff’s selected text (private-containing handoffs are rejected), returns a reviewable/editable copy without saving or changing anything, redacts detected secrets from output, caps input/output, and audits `egress.ai_polish` without content. Tested with mocked transport (no real egress).
+- **Official MCP SDK client test** (`tests/test_mcp_sdk.py`): spawns a real server, performs streamable-HTTP initialize / tools/list / `get_context` / `search_items` via `mcp.client`, asserts private and sensitive items are absent from the context pack, then revokes the token and asserts rejection.
+- **Playwright E2E in repo + CI** (`web/e2e/app.spec.ts`, `web/playwright.config.ts`): first-run demo, trusted-click parse/review/build, secret/inferred defaults, second personal handoff, agents/settings, and offline draft test; writes README screenshots to `docs/images/` uploaded as a CI artifact.
+- **Vitest + Testing Library** tests for draft helpers, candidate acceptance defaults, edits and offline boot/draft cache.
+- CI web job: `npm ci`, typecheck, Vitest, build, committed-bundle drift check, Playwright Chromium install, E2E, screenshot artifact.
+
+### Fixed
+
+- Form `change` handlers no longer re-render and replace buttons mid-click (React UI avoids the old static-SPA bug by design).
+- README screenshots regenerated from the React UI by the E2E suite.
+
 ## v0.1.3 — 2026-12-17
 
 ### Added

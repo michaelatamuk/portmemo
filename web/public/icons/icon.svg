@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Portmemo">
+  <rect width="128" height="128" rx="28" fill="#1F5C4A"/>
+  <path d="M34 40h44a16 16 0 0 1 0 32H58v20H34V40zm24 12v10h18a5 5 0 0 0 0-10H58z" fill="#F5F1E6"/>
+  <circle cx="94" cy="86" r="8" fill="#E0A33E"/>
+</svg>

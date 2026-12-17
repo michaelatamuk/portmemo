@@ -1,18 +1,1 @@
-/* Portmemo service worker: caches only the static shell. Never caches /api or /mcp. */
-const CACHE = "portmemo-shell-v2";
-const ASSETS = ["/", "/styles.css", "/app.js", "/manifest.webmanifest", "/icons/icon.svg", "/icons/icon-192.png", "/icons/icon-512.png", "/icons/icon-maskable-512.png"];
-self.addEventListener("install", (event) => {
-  event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(ASSETS)).then(() => self.skipWaiting()));
-});
-self.addEventListener("activate", (event) => {
-  event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
-});
-self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
-  if (event.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api") || url.pathname.startsWith("/mcp")) return;
-  if (event.request.mode === "navigate") {
-    event.respondWith(fetch(event.request).catch(() => caches.match("/")));
-    return;
-  }
-  event.respondWith(caches.match(event.request).then((hit) => hit || fetch(event.request)));
-});
+if(!self.define){let e,i={};const n=(n,s)=>(n=new URL(n+".js",s).href,i[n]||new Promise(i=>{if("document"in self){const e=document.createElement("script");e.src=n,e.onload=i,document.head.appendChild(e)}else e=n,importScripts(n),i()}).then(()=>{let e=i[n];if(!e)throw new Error(`Module ${n} didn’t register its module`);return e}));self.define=(s,c)=>{const o=e||("document"in self?document.currentScript.src:"")||location.href;if(i[o])return;let r={};const f=e=>n(e,o),a={module:{uri:o},exports:r,require:f};i[o]=Promise.all(s.map(e=>a[e]||f(e))).then(e=>(c(...e),r))}}define(["./workbox-9c191d2f"],function(e){"use strict";self.skipWaiting(),e.clientsClaim(),e.precacheAndRoute([{url:"registerSW.js",revision:"1872c500de691dce40960bb85481de07"},{url:"manifest.webmanifest",revision:"eecdb9f164e0f8d4483d014d561bec17"},{url:"index.html",revision:"e9a26c7a4be5963793b7f1e8638e4f50"},{url:"icons/icon.svg",revision:"cf78d9bea0f4af1558e495ae45afaef7"},{url:"icons/icon-maskable-512.png",revision:"ac4ae25a471f3fd8656705e986abafe8"},{url:"icons/icon-512.png",revision:"e02404ca31d0e0ec49ffc436672b6475"},{url:"icons/icon-192.png",revision:"0ff17ca7b34e02b364ffd31511cbc9e0"},{url:"assets/index-QJP7ATuF.js",revision:null},{url:"assets/index-B5yh-eGG.css",revision:null},{url:"icons/icon-192.png",revision:"0ff17ca7b34e02b364ffd31511cbc9e0"},{url:"icons/icon-512.png",revision:"e02404ca31d0e0ec49ffc436672b6475"},{url:"icons/icon-maskable-512.png",revision:"ac4ae25a471f3fd8656705e986abafe8"},{url:"icons/icon.svg",revision:"cf78d9bea0f4af1558e495ae45afaef7"},{url:"manifest.webmanifest",revision:"eecdb9f164e0f8d4483d014d561bec17"}],{}),e.cleanupOutdatedCaches(),e.registerRoute(new e.NavigationRoute(e.createHandlerBoundToURL("/index.html"),{denylist:[/^\/api\//,/^\/mcp/]}))});

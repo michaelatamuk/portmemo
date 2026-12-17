@@ -1,6 +1,6 @@
 """Single source of the Portmemo application version."""
 
-__version__ = "0.1.3"
+__version__ = "0.2.0"
 APP_NAME = "Portmemo"
 SCHEMA_VERSION = 1
 PACK_FORMAT = "portmemo-pack/1"

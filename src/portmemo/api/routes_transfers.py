@@ -133,6 +133,13 @@ def deliver_jiuwenswarm(transfer_id: str, pack_id: str, request: Request) -> dic
     return transfers.deliver_handoff_to_jiuwenswarm(_ctx(request), transfer_id, pack_id)
 
 
+@router.post("/transfers/{transfer_id}/handoffs/{pack_id}/ai-polish")
+def polish_handoff(transfer_id: str, pack_id: str, request: Request) -> dict[str, Any]:
+    from portmemo.application import ai_endpoint
+
+    return ai_endpoint.polish_handoff(_ctx(request), transfer_id, pack_id)
+
+
 @router.get("/tokens")
 def list_tokens(request: Request) -> dict[str, Any]:
     return {"tokens": tokens.list_tokens(_ctx(request))}

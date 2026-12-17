@@ -62,9 +62,19 @@ prompt kit ──copy──▶ old assistant ──paste/export──▶ parse p
 - **Deployment:** local loopback by default; on the shared server, Caddy (Basic Auth) fronts the
   app on loopback and a Cloudflare quick tunnel exposes HTTPS; `/mcp` bypasses Basic Auth in favour
   of Portmemo bearer tokens. See `deploy/cloudflared.md` and ADR 0004.
-- **PWA:** `/` serves the bundled dependency-free SPA (`index.html`, `app.js`, `styles.css`,
-  `manifest.webmanifest`, `sw.js`). The service worker caches only static shell assets, never
-  `/api` or `/mcp`. No Node build is needed to run the installed package.
+- **PWA/UI:** `web/` is a React 19 + TypeScript + Vite 8 PWA built into
+  `src/portmemo/api/static/dist/` (committed, so installed packages serve the UI without Node).
+  VitePWA/Workbox precaches only the hashed shell/assets and falls back to `/index.html` for
+  navigations, never `/api` or `/mcp`. The React app caches boot status/prompts and the New-transfer
+  draft in `localStorage`, so an offline reload still opens the shell with an offline banner and an
+  editable draft; parsing/building need the local server. `api/static.py` serves dist files and SPA
+  fallbacks. Tests: Vitest for pure helpers, Playwright E2E (`web/e2e/app.spec.ts`) with trusted
+  clicks, offline draft, and README screenshot capture.
+- **Optional AI:** `application/ai_endpoint.py` holds the off-by-default guarded egress helper. Only
+  two explicit user actions use it: Test connection (fixed “Reply with OK”, no user data) and
+  Polish this handoff with AI (selected handoff text only; refused for handoffs containing private
+  items; returns an unsaved, secret-redacted, reviewable copy; audits `egress.test` /
+  `egress.ai_polish` metadata only).
 
 ## Structural rules
 
