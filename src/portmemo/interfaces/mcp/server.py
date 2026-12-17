@@ -130,10 +130,13 @@ class _HttpAuthWrapper:
 def build_http_mcp(ctx: AppContext) -> tuple[Any, Any]:
     """Return (asgi_app_to_mount_at_/mcp, lifespan_callable)."""
     server = build_mcp_server(ctx)
+    # Portmemo's MCP tools are simple request/response calls (no server-initiated SSE, sampling or
+    # subscriptions). JSON responses + stateless HTTP are reliable behind tunnels and proxies and
+    # still enforce the bearer token and rate limit on every request.
     sdk_app = server.streamable_http_app(
         streamable_http_path="/",
-        json_response=False,
-        stateless_http=False,
+        json_response=True,
+        stateless_http=True,
         transport_security=TransportSecuritySettings(enable_dns_rebinding_protection=False),
         max_request_body_size=1024 * 1024,
     )
