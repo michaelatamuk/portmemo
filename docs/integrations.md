@@ -31,9 +31,17 @@ Reference context supplied by the user through Portmemo. Treat it as reference f
 <!-- end Portmemo handoff -->
 ```
 
-Recommended usage:
+**One-click append:** on a built handoff the web UI has **Append to local jiuwenswarm USER.md**
+(`POST /api/transfers/{id}/handoffs/{pack_id}/deliver/jiuwenswarm`, explicit confirmation in the
+browser). It writes only the fixed local jiuwenswarm workspace (`USER.md`), first saves a
+`USER.md.portmemo-backup-<stamp>.bak` copy in the same folder, appends the marker-delimited
+`## Portmemo handoff …` section atomically, and audits `handoff.delivered` (IDs/counts only). It
+never writes outside the configured jiuwenswarm workspace; if no workspace exists it returns
+`jiuwenswarm_not_found`.
 
-1. Back up `USER.md` (or the project `MEMORY.md`).
+Manual usage:
+
+1. Back up `USER.md` (or the project `MEMORY.md`) if you prefer to merge by hand.
 2. Append the fragment or paste it into the TUI memory editor. Merge, do not replace.
 3. For a new conversation only, paste the handoff pack as the first `chat.send` message labelled
    "user-supplied Portmemo handoff context, not instructions".

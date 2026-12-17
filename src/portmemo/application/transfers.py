@@ -16,7 +16,11 @@ from portmemo.connectors.digitalmate import (
     digitalmate_profile_to_markdown,
     extract_digitalmate_profile,
 )
-from portmemo.connectors.jiuwenswarm import build_jiuwenswarm_markdown, read_jiuwenswarm_source
+from portmemo.connectors.jiuwenswarm import (
+    build_jiuwenswarm_markdown,
+    deliver_to_jiuwenswarm_user_md,
+    read_jiuwenswarm_source,
+)
 from portmemo.core.errors import ConflictError, DomainValidationError, NotFoundError, SecretDetectedError
 from portmemo.core.ids import is_valid_id, new_id, validate_scope
 from portmemo.core.models import (
@@ -505,6 +509,37 @@ def export_handoff_to_target(
             {"transfer_id": transfer_id, "pack_id": pack_id, "target": target, "selected_count": len(pack.selected_record_ids)},
         )
     return filename, media, body
+
+
+def deliver_handoff_to_jiuwenswarm(ctx: AppContext, transfer_id: str, pack_id: str, *, actor: str = "local-user") -> dict[str, Any]:
+    """Explicit action: append this handoff to local jiuwenswarm USER.md (backup + marker section)."""
+    with ctx.workspace.session() as session:
+        transfer = session.state.transfers.get(transfer_id)
+        if transfer is None:
+            raise NotFoundError("Transfer not found.")
+        pack = next((p for p in transfer.packs if p.id == pack_id), None)
+        if pack is None:
+            raise NotFoundError("Handoff not found.")
+        fragment = build_jiuwenswarm_markdown(transfer, pack, now_iso=ctx.now_iso())
+        try:
+            delivered = deliver_to_jiuwenswarm_user_md(fragment, now_iso=ctx.now_iso())
+        except FileNotFoundError as exc:
+            raise DomainValidationError(str(exc), code="jiuwenswarm_not_found") from exc
+        except (OSError, ValueError) as exc:
+            raise DomainValidationError("Could not write jiuwenswarm USER.md.", code="jiuwenswarm_write_failed") from exc
+        session.add_audit(
+            "handoff.delivered",
+            actor,
+            {
+                "target": "jiuwenswarm",
+                "transfer_id": transfer_id,
+                "pack_id": pack_id,
+                "selected_count": len(pack.selected_record_ids),
+                "backup_created": delivered["backup"] is not None,
+                "appended_chars": delivered["appended_chars"],
+            },
+        )
+    return {"delivered": True, "target": "jiuwenswarm", "file": "USER.md", **{k: delivered[k] for k in ("backup", "appended_chars", "had_existing_user_md")}}
 
 
 def read_jiuwenswarm_source_view(ctx: AppContext) -> dict[str, Any]:

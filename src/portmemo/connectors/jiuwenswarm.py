@@ -53,6 +53,56 @@ def _candidate_workspaces(root: Path) -> list[Path]:
     return candidates
 
 
+def find_jiuwenswarm_workspace(root: Path) -> Path | None:
+    for candidate in _candidate_workspaces(root):
+        if (candidate / "USER.md").is_file() or (candidate / "memory").is_dir():
+            return candidate
+    return None
+
+
+def deliver_to_jiuwenswarm_user_md(fragment: str, *, now_iso: str, explicit_root: str | Path | None = None) -> dict[str, Any]:
+    """Append a Portmemo handoff fragment to jiuwenswarm's USER.md (backup first, atomic replace).
+
+    Only the fixed jiuwenswarm workspace path is ever touched; callers cannot pass a target file.
+    """
+    if not isinstance(fragment, str) or "Portmemo handoff" not in fragment or len(fragment) > 80_000:
+        raise ValueError("invalid jiuwenswarm handoff fragment")
+    root = resolve_jiuwenswarm_root(explicit_root)
+    workspace = find_jiuwenswarm_workspace(root) if root.exists() else None
+    if workspace is None:
+        raise FileNotFoundError(
+            "No jiuwenswarm workspace found. Set PORTMEMO_JIUWENSWARM_HOME or JIUWENSWARM_DATA_DIR to its data root."
+        )
+    user_md = workspace / "USER.md"
+    original = user_md.read_text(encoding="utf-8", errors="replace") if user_md.is_file() else ""
+    backup_path: Path | None = None
+    if user_md.is_file():
+        stamp = re.sub(r"[^0-9A-Za-z]+", "", now_iso)[:20]
+        backup_path = workspace / f"USER.md.portmemo-backup-{stamp}.bak"
+        counter = 1
+        while backup_path.exists():
+            backup_path = workspace / f"USER.md.portmemo-backup-{stamp}-{counter}.bak"
+            counter += 1
+        backup_path.write_bytes(user_md.read_bytes())
+        try:
+            os.chmod(backup_path, 0o600)
+        except OSError:
+            pass
+    base = original.rstrip("\n")
+    if not base.strip():
+        base = "# User"
+    updated = f"{base}\n\n{fragment.rstrip()}\n"
+    temp = workspace / f".USER.md.portmemo-{os.getpid()}.tmp"
+    temp.write_text(updated, encoding="utf-8", newline="\n")
+    os.replace(temp, user_md)
+    return {
+        "path": str(user_md),
+        "backup": str(backup_path) if backup_path is not None else None,
+        "appended_chars": len(fragment),
+        "had_existing_user_md": bool(original.strip()),
+    }
+
+
 def _bullets_from_markdown(text: str) -> list[str]:
     bullets: list[str] = []
     for raw in text.replace("\r\n", "\n").replace("\r", "\n").split("\n"):

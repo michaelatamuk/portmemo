@@ -106,5 +106,12 @@ def test_digitalmate_from_profile_and_backup_to_handoff(tmp_path: Path) -> None:
         assert exp.status_code == 200 and exp.json()["name"] == "Lin Wei"
         exp2 = client.get(f"/api/transfers/{result['id']}/handoffs/{pack['id']}/export/jiuwenswarm")
         assert exp2.status_code == 200 and "Portmemo handoff" in exp2.text
+        delivered = client.post(f"/api/transfers/{result['id']}/handoffs/{pack['id']}/deliver/jiuwenswarm", json={}, headers={"X-Portmemo-Client": "web"})
+        assert delivered.status_code == 200, delivered.text
+        info = delivered.json()
+        assert info["delivered"] is True and info["target"] == "jiuwenswarm" and info["backup"]
+        user_after = (jiuwen / "profile" / "agent" / "workspace" / "USER.md").read_text(encoding="utf-8")
+        assert "Prefers concise answers" in user_after and "## Portmemo handoff" in user_after and "<!-- end Portmemo handoff -->" in user_after
+        assert Path(info["backup"]).is_file()
     finally:
         os.environ.pop("PORTMEMO_JIUWENSWARM_HOME", None)

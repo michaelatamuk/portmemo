@@ -128,6 +128,11 @@ def export_handoff_target(transfer_id: str, pack_id: str, target: str, request: 
     return Response(content=body, media_type=media, headers={"Content-Disposition": f'attachment; filename="{filename}"'})
 
 
+@router.post("/transfers/{transfer_id}/handoffs/{pack_id}/deliver/jiuwenswarm")
+def deliver_jiuwenswarm(transfer_id: str, pack_id: str, request: Request) -> dict[str, Any]:
+    return transfers.deliver_handoff_to_jiuwenswarm(_ctx(request), transfer_id, pack_id)
+
+
 @router.get("/tokens")
 def list_tokens(request: Request) -> dict[str, Any]:
     return {"tokens": tokens.list_tokens(_ctx(request))}
