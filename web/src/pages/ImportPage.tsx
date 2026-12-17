@@ -341,7 +341,7 @@ export function ImportPage({
         </div>
 
         <div className="review-head">
-          <h1>Choose what DigitalMate remembers</h1>
+          <h1>Choose what to import</h1>
           <p>Everything here is yours to edit, keep or drop. Only selected memories are added.</p>
           <div className="row">
             <button className="btn btn--soft btn--sm" onClick={acceptReady} data-testid="accept-ready">

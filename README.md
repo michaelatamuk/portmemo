@@ -78,7 +78,7 @@ Pick the assistant you have been talking to, copy its migration message, bring t
       <img src="docs/images/import.png" alt="Import memory into DigitalMate — source picker with Chinese assistants first">
     </td>
     <td width="33%" align="center" valign="top">
-      <img src="docs/images/review.png" alt="Choose what DigitalMate remembers — editable memory cards and live preview">
+      <img src="docs/images/review.png" alt="Choose what to import — editable memory cards and live preview">
     </td>
     <td width="33%" align="center" valign="top">
       <img src="docs/images/memory.png" alt="What DigitalMate remembers — populated memory sheet">

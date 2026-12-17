@@ -95,7 +95,7 @@ test("import from ChatGPT: prompt, trusted-click parse, review, add to DigitalMa
 
   await page.getByTestId("raw-input").fill(SAMPLE_SNAPSHOT);
   await page.getByTestId("parse-answer").click();
-  await expect(page.getByRole("heading", { name: "Choose what DigitalMate remembers" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Choose what to import" })).toBeVisible();
   await expect(page.getByTestId("candidate-row")).toHaveCount(6);
   await expect(page.getByText("secret removed").first()).toBeVisible();
   await expect(page.getByText("inferred · confirm")).toBeVisible();
