@@ -32,24 +32,31 @@ test("DigitalMate phone opens with sample memory, memory sheet, history and scre
   for (const provider of ["ChatGPT", "Claude", "Gemini", "Meta Muse", "Kimi", "Doubao", "Qwen", "Yuanbao", "Wenxiaoyan", "Xiaoyi"]) {
     await expect(page.locator(".provider-grid").getByText(provider, { exact: true }).first()).toBeVisible();
   }
-  await page.screenshot({ path: path.join(IMAGES_DIR, "import.png") });
+  const phone = page.getByTestId("dm-phone");
+  await phone.screenshot({ path: path.join(IMAGES_DIR, "import.png") });
 
   await page.locator(".dm-tabbar").getByRole("link", { name: "Memory" }).click();
   await expect(page.getByTestId("dm-memory-profile")).toBeVisible();
   await expect(page.getByTestId("dm-profile-name")).toHaveText("Maya Chen");
   await expect(page.getByTestId("dm-memory-section").filter({ hasText: "Private — only you" })).toBeVisible();
   await expect(page.getByTestId("dm-memory-section").filter({ hasText: "Communication style" })).toBeVisible();
-  await page.screenshot({ path: path.join(IMAGES_DIR, "memory.png") });
+  await phone.screenshot({ path: path.join(IMAGES_DIR, "memory.png") });
 
   await page.locator(".dm-tabbar").getByRole("link", { name: "History" }).click();
   await expect(page.getByRole("heading", { name: "Everything you’ve brought in" })).toBeVisible();
   await expect(page.getByTestId("history-card").filter({ hasText: "Maya's memory from ChatGPT (fictional sample)" })).toBeVisible();
-  await page.screenshot({ path: path.join(IMAGES_DIR, "history.png") });
+  await phone.screenshot({ path: path.join(IMAGES_DIR, "history.png") });
 
   await page.locator(".dm-tabbar").getByRole("link", { name: "Service" }).click();
   await expect(page.getByRole("heading", { name: "The import engine behind DigitalMate" })).toBeVisible();
   await expect(page.getByRole("link", { name: /MCP access/ })).toBeVisible();
-  await page.screenshot({ path: path.join(IMAGES_DIR, "service.png") });
+  await page.locator(".svc-metrics__note").evaluate((element) => {
+    (element as HTMLElement).style.display = "none";
+  });
+  await page.screenshot({
+    path: path.join(IMAGES_DIR, "service.png"),
+    clip: { x: 0, y: 0, width: 1440, height: 660 },
+  });
 });
 
 test("import from ChatGPT: prompt, trusted-click parse, review, add to DigitalMate memory", async ({ page, context, request }) => {
@@ -81,14 +88,14 @@ test("import from ChatGPT: prompt, trusted-click parse, review, add to DigitalMa
   await expect(preview).toContainText("Communication style");
   await expect(preview).toContainText("Current focus");
   await page.locator(".dm-screen").evaluate((element) => element.scrollTo(0, 0));
-  await page.screenshot({ path: path.join(IMAGES_DIR, "review.png") });
+  await page.getByTestId("dm-phone").screenshot({ path: path.join(IMAGES_DIR, "review.png") });
 
   await page.getByTestId("add-to-digitalmate").click();
   await expect(page.getByTestId("done-panel")).toBeVisible();
   await expect(page.getByRole("heading", { name: /You’re all set, Maya Chen/ })).toBeVisible();
   await expect(page.getByTestId("dm-profile-name")).toHaveText("Maya Chen");
   await expect(page.getByTestId("dm-memory-section").filter({ hasText: "Current focus" })).toContainText("Atlas");
-  await page.screenshot({ path: path.join(IMAGES_DIR, "done.png") });
+  await page.getByTestId("dm-phone").screenshot({ path: path.join(IMAGES_DIR, "done.png") });
 
   const transfers = (await (await request.get("/api/transfers")).json()).transfers;
   expect(transfers).toHaveLength(2);
@@ -103,7 +110,7 @@ test("import from ChatGPT: prompt, trusted-click parse, review, add to DigitalMa
   await expect(page.getByTestId("dm-memory-profile")).toBeVisible();
   await expect(page.getByTestId("dm-memory-profile")).toContainText("From ChatGPT");
   await expect(page.getByTestId("dm-profile-name")).toHaveText("Maya Chen");
-  await page.screenshot({ path: path.join(IMAGES_DIR, "memory.png") });
+  await page.getByTestId("dm-phone").screenshot({ path: path.join(IMAGES_DIR, "memory.png") });
 });
 
 test("history: remove an import from DigitalMate", async ({ page, request }) => {
