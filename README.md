@@ -74,23 +74,22 @@ Pick the assistant you have been talking to, copy its migration message, bring t
 
 <table>
   <tr>
-    <td width="50%" align="center" valign="top">
+    <td width="33%" align="center" valign="top">
       <img src="docs/images/import.png" alt="Import memory into DigitalMate — source picker with Chinese assistants first">
     </td>
-    <td width="50%" align="center" valign="top">
+    <td width="33%" align="center" valign="top">
       <img src="docs/images/review.png" alt="Choose what DigitalMate remembers — editable memory cards and live preview">
+    </td>
+    <td width="33%" align="center" valign="top">
+      <img src="docs/images/memory.png" alt="What DigitalMate remembers — populated memory sheet">
     </td>
   </tr>
   <tr>
-    <td width="50%" align="center" valign="top"><sub><strong>Import</strong> — pick a source, copy the prompt, paste the reply.</sub></td>
-    <td width="50%" align="center" valign="top"><sub><strong>Review</strong> — edit, keep or drop each memory; secrets are already removed.</sub></td>
+    <td width="33%" align="center" valign="top"><sub><strong>Import</strong> — pick a source, copy the prompt, paste the reply.</sub></td>
+    <td width="33%" align="center" valign="top"><sub><strong>Review</strong> — edit, keep or drop each memory; secrets are already removed.</sub></td>
+    <td width="33%" align="center" valign="top"><sub><strong>Memory</strong> — what DigitalMate remembers after the import.</sub></td>
   </tr>
 </table>
-
-<p align="center">
-  <img src="docs/images/memory.png" width="300" alt="What DigitalMate remembers — populated memory sheet">
-</p>
-<p align="center"><sub><strong>Memory</strong> — what DigitalMate remembers after the import.</sub></p>
 
 <sub>Captured from the fictional sample profile (Maya Chen).</sub>
 
