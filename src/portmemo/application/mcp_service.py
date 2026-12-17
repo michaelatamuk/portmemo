@@ -81,7 +81,7 @@ def tool_get_context(
                 destination=Destination(destination),
                 purpose=purpose,
                 pack_type=PackType(pack_type),
-                budget_mode=budget_mode,  # type: ignore[arg-type]
+                budget_mode=budget_mode,
                 budget_value=budget if budget is not None else DEFAULT_MCP_TOKEN_BUDGET,
                 allow_sensitive=False,
                 allow_private=False,

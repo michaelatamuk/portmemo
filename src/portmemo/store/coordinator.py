@@ -72,7 +72,7 @@ class _OsFileLock:
         else:
             import fcntl
 
-            fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)  # type: ignore[attr-defined]
 
     def release(self) -> None:
         if self.fd is None:
@@ -86,7 +86,7 @@ class _OsFileLock:
             else:
                 import fcntl
 
-                fcntl.flock(self.fd, fcntl.LOCK_UN)
+                fcntl.flock(self.fd, fcntl.LOCK_UN)  # type: ignore[attr-defined]
         except OSError:
             pass
         finally:

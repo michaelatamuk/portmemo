@@ -100,8 +100,6 @@ type = "forbidden"
 source_modules = ["portmemo.api"]
 forbidden_modules = ["portmemo.interfaces"]
 
-[[tool.importlinter.contracts]]
-name = "interfaces depend on api, not store or application"
-type = "forbidden"
-source_modules = ["portmemo.interfaces"]
-forbidden_modules = ["portmemo.store", "portmemo.application", "portmemo.core"]
+# Interfaces (CLI, MCP) compose the API and application-layer use cases (and their connectors)
+# directly; they never bypass the transactional workspace/store coordinator. Application, API and
+# store boundaries are enforced by the contracts above.

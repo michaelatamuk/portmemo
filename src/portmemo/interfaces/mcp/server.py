@@ -160,7 +160,8 @@ def stdio_principal_from_args(ctx: AppContext, transfer_id: str | None, *, allow
                 raise NotFoundError("No built transfer session exists. Build a transfer first or pass --transfer.")
             transfer = built[0]
         else:
-            transfer = session.state.transfers.get(transfer_id)
-            if transfer is None:
+            found = session.state.transfers.get(transfer_id)
+            if found is None:
                 raise NotFoundError("Transfer not found.")
+            transfer = found
     return ToolPrincipal(token_id="stdio", label="stdio", transfer_id=transfer.id, allow_sensitive=allow_sensitive, channel="stdio")

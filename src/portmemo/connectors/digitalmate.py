@@ -212,7 +212,7 @@ def build_digitalmate_profile(transfer: Any, pack: Any, *, now_iso: str) -> dict
             break
     sections: list[dict[str, str]] = []
 
-    def section(title: str, group: list[Any], evidence: str) -> dict[str, str] | None:
+    def make_section(title: str, group: list[Any], evidence: str) -> dict[str, str] | None:
         body = " ".join(flatten_inline(i.statement) for i in group).strip()
         if not body:
             return None
@@ -220,17 +220,17 @@ def build_digitalmate_profile(transfer: Any, pack: Any, *, now_iso: str) -> dict
 
     evidence = f"From Portmemo transfer {transfer.id}, handoff {pack.id}. Reference context chosen by the user."
     candidates = [
-        section("Background", grouped.get("about", []) + [i for i in work_items if i.kind.value == "fact"][:3], evidence),
-        section("Current projects and goals", grouped.get("current", []), evidence),
-        section("Communication style", grouped.get("preferences_comm", []), evidence),
-        section("Interests and preferences", grouped.get("preferences_life", []), evidence),
-        section("People", grouped.get("people", []), evidence),
-        section("Boundaries and do-not-say", grouped.get("boundaries", []), evidence),
-        section("Other context", grouped.get("optional", []), evidence),
+        make_section("Background", grouped.get("about", []) + [i for i in work_items if i.kind.value == "fact"][:3], evidence),
+        make_section("Current projects and goals", grouped.get("current", []), evidence),
+        make_section("Communication style", grouped.get("preferences_comm", []), evidence),
+        make_section("Interests and preferences", grouped.get("preferences_life", []), evidence),
+        make_section("People", grouped.get("people", []), evidence),
+        make_section("Boundaries and do-not-say", grouped.get("boundaries", []), evidence),
+        make_section("Other context", grouped.get("optional", []), evidence),
     ]
-    for candidate in candidates:
-        if candidate is not None and len(sections) < 12:
-            sections.append(candidate)
+    for section_candidate in candidates:
+        if section_candidate is not None and len(sections) < 12:
+            sections.append(section_candidate)
     return {
         "name": name[:80],
         "headline": headline or "Imported from Portmemo",

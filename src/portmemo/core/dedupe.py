@@ -47,7 +47,7 @@ def find_duplicate_pairs(records: list[MemoryRecord]) -> list[dict[str, object]]
                         "right": right.model_dump(mode="json"),
                     }
                 )
-    pairs.sort(key=lambda p: (-float(p["score"]), str(p["left_id"]), str(p["right_id"])))
+    pairs.sort(key=lambda p: (-float(str(p["score"])), str(p["left_id"]), str(p["right_id"])))
     return pairs
 
 

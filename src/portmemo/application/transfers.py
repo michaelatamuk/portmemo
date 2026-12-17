@@ -130,7 +130,7 @@ def _pack_from_composed(pack_id: str, composed: ComposedPack, source: str) -> Sa
         estimated_tokens=composed.estimated_tokens,
         character_count=composed.character_count,
         generated_at=composed.generated_at,
-        source=source,  # type: ignore[arg-type]
+        source=source,
     )
 
 
