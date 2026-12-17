@@ -85,19 +85,12 @@ Pick the assistant you have been talking to, copy its migration message, bring t
     <td width="50%" align="center" valign="top"><sub><strong>Import</strong> — pick a source, copy the prompt, paste the reply.</sub></td>
     <td width="50%" align="center" valign="top"><sub><strong>Review</strong> — edit, keep or drop each memory; secrets are already removed.</sub></td>
   </tr>
-  <tr>
-    <td width="50%" align="center" valign="top">
-      <img src="docs/images/done.png" alt="Memory imported — populated DigitalMate memory profile">
-    </td>
-    <td width="50%" align="center" valign="top">
-      <img src="docs/images/memory.png" alt="What DigitalMate remembers — populated memory sheet">
-    </td>
-  </tr>
-  <tr>
-    <td width="50%" align="center" valign="top"><sub><strong>Done</strong> — the populated memory profile, ready to view.</sub></td>
-    <td width="50%" align="center" valign="top"><sub><strong>Memory</strong> — what DigitalMate remembers.</sub></td>
-  </tr>
 </table>
+
+<p align="center">
+  <img src="docs/images/memory.png" width="300" alt="What DigitalMate remembers — populated memory sheet">
+</p>
+<p align="center"><sub><strong>Memory</strong> — what DigitalMate remembers after the import.</sub></p>
 
 <sub>Captured from the fictional sample profile (Maya Chen).</sub>
 
