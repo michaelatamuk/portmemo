@@ -212,13 +212,13 @@ PROMPT_KITS: tuple[PromptKit, ...] = (
         "evidence.md",
         EVIDENCE_PROMPT,
     ),
-    PromptKit("canonical-zh", "中文通用", "generic", "适用于任何中文 AI 助手。", "migrate-zh.md", ZH_CANONICAL_PROMPT),
-    PromptKit("kimi", "Kimi", "kimi", "利用 Kimi 记忆空间与过往会话。", "kimi.md", KIMI_PROMPT),
-    PromptKit("doubao", "豆包", "doubao", "利用豆包记忆与过往对话。", "doubao.md", DOUBAO_PROMPT),
-    PromptKit("qwen", "千问", "qwen", "利用通义千问记忆与过往对话。", "qwen.md", QWEN_PROMPT),
-    PromptKit("yuanbao", "元宝", "yuanbao", "利用腾讯元宝对你的了解。", "yuanbao.md", YUANBAO_PROMPT),
-    PromptKit("wenxiaoyan", "文小言", "wenxin", "利用文心/文小言对你的了解。", "wenxiaoyan.md", WENXIAOYAN_PROMPT),
-    PromptKit("xiaoyi", "小艺", "xiaoyi", "把小艺掌握的偏好迁移到 DigitalMate 等新助手。", "xiaoyi.md", XIAOYI_PROMPT),
+    PromptKit("canonical-zh", "Chinese (general)", "generic", "Works with any Chinese-speaking assistant.", "migrate-zh.md", ZH_CANONICAL_PROMPT),
+    PromptKit("kimi", "Kimi", "kimi", "Uses Kimi's Memory Space and past sessions.", "kimi.md", KIMI_PROMPT),
+    PromptKit("doubao", "Doubao", "doubao", "Uses Doubao's memory and past conversations.", "doubao.md", DOUBAO_PROMPT),
+    PromptKit("qwen", "Qwen", "qwen", "Uses Qwen's memory and past conversations.", "qwen.md", QWEN_PROMPT),
+    PromptKit("yuanbao", "Yuanbao", "yuanbao", "Uses Tencent Yuanbao's knowledge of you.", "yuanbao.md", YUANBAO_PROMPT),
+    PromptKit("wenxiaoyan", "Wenxiaoyan", "wenxin", "Uses Wenxin / Wenxiaoyan's knowledge of you.", "wenxiaoyan.md", WENXIAOYAN_PROMPT),
+    PromptKit("xiaoyi", "Xiaoyi", "xiaoyi", "Moves preferences known by Huawei Xiaoyi into DigitalMate and other assistants.", "xiaoyi.md", XIAOYI_PROMPT),
 )
 
 PROMPT_BY_KEY = {kit.key: kit for kit in PROMPT_KITS}
