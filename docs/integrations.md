@@ -53,6 +53,13 @@ Optional live path: register Portmemo as an MCP server in jiuwenswarm
 read-only and bound to one transfer, so jiuwenswarm can call `get_context` / `search_items` instead
 of copying facts.
 
+**Why there is no automatic `chat.send` delivery yet:** in the running server deployment the
+jiuwenswarm agent server listens on its own internal port and answers plain HTTP with `426 Upgrade
+Required` — it speaks the WebSocket/E2A supervisor protocol rather than the documented REST helper.
+Driving that protocol from Portmemo would be brittle and could inject context into an existing
+session; the safe, supported path is the explicit `USER.md` append (backup + marker section) and the
+MCP registration above, kept outside jiuwenswarm's core code.
+
 ## DigitalMate (HarmonyOS / DigitalMate Web)
 
 **From DigitalMate (OUT):** paste a DigitalMate profile JSON or a DigitalMate Web local backup JSON
