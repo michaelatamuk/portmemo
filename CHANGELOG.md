@@ -1,5 +1,18 @@
 # Changelog
 
+## v0.1.1 — 2026-12-17
+
+### Fixed
+
+- Repaired corrupted Unicode punctuation in the bundled UI (`—`, `·`, `→`, `●` rendered as mojibake after an encoding mistake). Verified in a real browser against the served app.
+- Parser no longer warns "answer may be truncated" for a normal complete final bullet; only an unfinished bullet (no terminal punctuation) triggers the warning.
+- MCP transport made stateless JSON so picks work reliably behind Cloudflare/Caddy (from the v0.1.0 deployment line; included here for completeness).
+
+### Added
+
+- README screenshot gallery (`docs/images/home.png`, `import-review.png`, `transfer.png`, `agents.png`, `settings.png`) captured with Playwright + system Edge against fictional demo data; browser smoke exercised demo, transfer preview, MCP token creation, parse/review, agents and settings pages with zero console errors.
+- `deploy/portmemo-start.sh` restart helper, ADR 0001–0004, `docs/architecture.md`, `CONTRIBUTING.md`.
+
 ## v0.1.0 — 2026-12-17
 
 First public transfer-first release.
