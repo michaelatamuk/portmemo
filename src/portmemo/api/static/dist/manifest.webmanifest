@@ -1,0 +1,13 @@
+{
+  "name": "Portmemo — hand off your AI context",
+  "short_name": "Portmemo",
+  "description": "Move your context from one AI assistant to another without becoming another memory silo.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F5EF",
+  "theme_color": "#F7F5EF",
+  "icons": [
+    { "src": "/icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

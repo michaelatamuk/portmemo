@@ -1,0 +1,104 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "portmemo"
+version = "0.1.0"
+description = "Portmemo — a neutral, user-owned memory layer that carries your context between AI assistants."
+readme = "README.md"
+requires-python = ">=3.13,<3.14"
+license = { text = "MIT" }
+authors = [{ name = "Portmemo contributors" }]
+dependencies = [
+  "fastapi>=0.168,<1",
+  "uvicorn>=0.58,<1",
+  "pydantic>=2.14,<3",
+  "PyYAML>=6.0,<7",
+  "cryptography>=51,<52",
+  "typer>=0.29,<1",
+  "mcp>=2.3,<3",
+]
+
+[project.optional-dependencies]
+dev = [
+  "httpx>=0.29,<1",
+  "pytest>=9,<10",
+  "pytest-cov>=7,<8",
+  "ruff>=0.17,<1",
+  "mypy>=2.5,<3",
+  "import-linter>=2.17,<3",
+  "pip-tools>=7.7,<8",
+]
+
+[project.scripts]
+portmemo = "portmemo.interfaces.cli.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+portmemo = ["api/static/dist/**/*", "api/static/dist/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]
+
+[tool.ruff]
+target-version = "py313"
+line-length = 110
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[tool.mypy]
+python_version = "3.13"
+strict = false
+warn_unused_ignores = true
+ignore_missing_imports = true
+packages = ["portmemo"]
+mypy_path = "src"
+plugins = ["pydantic.mypy"]
+
+[tool.importlinter]
+root_package = "portmemo"
+include_external_packages = false
+
+[[tool.importlinter.contracts]]
+name = "core imports nothing from portmemo"
+type = "forbidden"
+source_modules = ["portmemo.core"]
+forbidden_modules = [
+  "portmemo.store",
+  "portmemo.application",
+  "portmemo.api",
+  "portmemo.interfaces",
+  "portmemo.config",
+]
+
+[[tool.importlinter.contracts]]
+name = "store only depends on core and config"
+type = "forbidden"
+source_modules = ["portmemo.store"]
+forbidden_modules = ["portmemo.application", "portmemo.api", "portmemo.interfaces"]
+
+[[tool.importlinter.contracts]]
+name = "application does not depend on api or interfaces"
+type = "forbidden"
+source_modules = ["portmemo.application"]
+forbidden_modules = ["portmemo.api", "portmemo.interfaces"]
+
+[[tool.importlinter.contracts]]
+name = "api does not depend on interfaces"
+type = "forbidden"
+source_modules = ["portmemo.api"]
+forbidden_modules = ["portmemo.interfaces"]
+
+[[tool.importlinter.contracts]]
+name = "interfaces depend on api, not store or application"
+type = "forbidden"
+source_modules = ["portmemo.interfaces"]
+forbidden_modules = ["portmemo.store", "portmemo.application", "portmemo.core"]
