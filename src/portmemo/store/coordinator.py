@@ -65,28 +65,24 @@ class _OsFileLock:
     def _try_lock(self) -> None:
         assert self.fd is not None
         if os.name == "nt":  # pragma: no cover
-            import msvcrt
-
+            module: Any = __import__("msvcrt")
             os.lseek(self.fd, 0, os.SEEK_SET)
-            msvcrt.locking(self.fd, msvcrt.LK_NBLCK, 1)
+            module.locking(self.fd, module.LK_NBLCK, 1)
         else:
-            import fcntl
-
-            fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+            module = __import__("fcntl")
+            module.flock(self.fd, module.LOCK_EX | module.LOCK_NB)
 
     def release(self) -> None:
         if self.fd is None:
             return
         try:
             if os.name == "nt":  # pragma: no cover
-                import msvcrt
-
+                module: Any = __import__("msvcrt")
                 os.lseek(self.fd, 0, os.SEEK_SET)
-                msvcrt.locking(self.fd, msvcrt.LK_UNLCK, 1)
+                module.locking(self.fd, module.LK_UNLCK, 1)
             else:
-                import fcntl
-
-                fcntl.flock(self.fd, fcntl.LOCK_UN)
+                module = __import__("fcntl")
+                module.flock(self.fd, module.LOCK_UN)
         except OSError:
             pass
         finally:
