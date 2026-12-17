@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import re
 from dataclasses import dataclass, field
-from typing import Any, Literal
+from typing import Any
 
 from pydantic import BaseModel, Field, ValidationError
 
@@ -205,7 +205,6 @@ def _finalize(section: _SectionState, builder: _Builder) -> Candidate:
     if secret_touched and "removed secret" not in reasons:
         reasons.append("removed secret")
     sensitivity = Sensitivity.SENSITIVE if reasons else Sensitivity.NORMAL
-    source = Source.INFERRED if inferred else Source.ASSISTANT
     confidence = 0.55 if inferred else 0.85
     if secret_touched:
         confidence = min(confidence, 0.7)

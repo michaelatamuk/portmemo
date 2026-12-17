@@ -6,14 +6,12 @@ import json
 import os
 import sys
 from pathlib import Path
-from typing import Any
 
 import typer
 
 from portmemo.api.app import create_app
 from portmemo.api.bootstrap import AppContext, build_context, load_settings
 from portmemo.application import backup, export, onboarding, transfers
-from portmemo.application.context import request_fingerprint
 from portmemo.application.transfers import AcceptedCandidate
 from portmemo.config import Settings, validate_bind_settings
 from portmemo.core.errors import PortmemoError

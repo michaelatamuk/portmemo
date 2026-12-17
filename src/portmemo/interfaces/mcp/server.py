@@ -10,10 +10,10 @@ from mcp.server.streamable_http import TransportSecuritySettings
 
 from portmemo.api.bootstrap import AppContext
 from portmemo.application import mcp_service, tokens
+from portmemo.application.mcp_service import ToolPrincipal
 from portmemo.application.ratelimit import SlidingWindowLimiter
 from portmemo.core.errors import NotFoundError
 from portmemo.core.models import TransferStatus
-from portmemo.application.mcp_service import ToolPrincipal
 
 
 def _principal_from_context(ctx: AppContext, mcp_ctx: Context[Any, Any], stdio_principal: ToolPrincipal | None) -> ToolPrincipal:

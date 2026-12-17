@@ -151,14 +151,4 @@ def query_transfer_ids(paths: HomePaths, *, status: str | None = None, q: str = 
             conn.close()
     except sqlite3.Error:
         return []
-    ids = [row["id"] for row in rows]
-    if q.strip():
-        wanted = q.strip().lower()
-        conn = _connect(paths.index_file)
-        try:
-            rows = conn.execute("SELECT DISTINCT transfer_id FROM items").fetchall()
-            item_ids = {row["transfer_id"] for row in rows}
-        finally:
-            conn.close()
-        return [tid for tid in ids if tid in item_ids]
-    return ids
+    return [row["id"] for row in rows]

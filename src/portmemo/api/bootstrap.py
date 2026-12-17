@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from portmemo.application.context import AppContext, build_context as _build_context
+from portmemo.application.context import AppContext
+from portmemo.application.context import build_context as _build_context
 from portmemo.config import Settings, load_settings
 
 

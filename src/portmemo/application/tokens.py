@@ -8,7 +8,7 @@ import secrets
 from typing import Any
 
 from portmemo.application.context import AppContext
-from portmemo.core.errors import ConflictError, DomainValidationError, NotFoundError, SecretDetectedError
+from portmemo.core.errors import ConflictError, NotFoundError, SecretDetectedError
 from portmemo.core.ids import is_valid_id, new_id
 from portmemo.core.models import TokenCreate, TokenRecord, TransferStatus
 from portmemo.core.secrets import categories_only

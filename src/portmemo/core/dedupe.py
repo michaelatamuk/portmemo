@@ -5,7 +5,7 @@ from __future__ import annotations
 import re
 from dataclasses import dataclass, field
 
-from portmemo.core.models import MemoryRecord, Sensitivity, SENSITIVITY_RANK, Status
+from portmemo.core.models import SENSITIVITY_RANK, MemoryRecord, Sensitivity, Status
 
 _TOKEN_RE = re.compile(r"[a-z0-9]{2,}")
 DUPLICATE_THRESHOLD = 0.72

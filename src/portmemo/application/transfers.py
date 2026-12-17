@@ -14,7 +14,6 @@ from portmemo.core.ids import is_valid_id, new_id, validate_scope
 from portmemo.core.models import (
     ASSISTANT_LABELS,
     Assistant,
-    BudgetMode,
     Kind,
     MemoryRecord,
     PackType,
@@ -34,7 +33,7 @@ _DOC_MAX = 200_000
 
 
 class AcceptedCandidate(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
 
     section: str | None = None
     section_known: bool = True
