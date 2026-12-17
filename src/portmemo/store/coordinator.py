@@ -68,11 +68,11 @@ class _OsFileLock:
             import msvcrt
 
             os.lseek(self.fd, 0, os.SEEK_SET)
-            msvcrt.locking(self.fd, msvcrt.LK_NBLCK, 1)
+            getattr(msvcrt, "locking")(self.fd, getattr(msvcrt, "LK_NBLCK"), 1)
         else:
             import fcntl
 
-            fcntl.flock(self.fd, fcntl.LOCK_EX | fcntl.LOCK_NB)  # type: ignore[attr-defined]
+            getattr(fcntl, "flock")(self.fd, getattr(fcntl, "LOCK_EX") | getattr(fcntl, "LOCK_NB"))
 
     def release(self) -> None:
         if self.fd is None:
@@ -82,11 +82,11 @@ class _OsFileLock:
                 import msvcrt
 
                 os.lseek(self.fd, 0, os.SEEK_SET)
-                msvcrt.locking(self.fd, msvcrt.LK_UNLCK, 1)
+                getattr(msvcrt, "locking")(self.fd, getattr(msvcrt, "LK_UNLCK"), 1)
             else:
                 import fcntl
 
-                fcntl.flock(self.fd, fcntl.LOCK_UN)  # type: ignore[attr-defined]
+                getattr(fcntl, "flock")(self.fd, getattr(fcntl, "LOCK_UN"))
         except OSError:
             pass
         finally:
