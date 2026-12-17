@@ -74,6 +74,16 @@ echo $! > ~/portmemo.pid
 Because Caddy forwards `Host: 127.0.0.1:8795` upstream, the app's Host allowlist accepts it; the
 public origin in `PORTMEMO_ALLOWED_ORIGINS` is still needed for CSRF Origin checks on writes.
 
+## Restart helper
+
+`deploy/portmemo-start.sh` is idempotent: it keeps a live quick-tunnel URL, starts Caddy only when
+`:8084` is not listening, restarts the app with the current tunnel origin and prints the URL. After
+a reboot it starts a new tunnel, updates `~/portmemo-url.txt` and reconfigures the app origin:
+
+```bash
+bash ~/portmemo/deploy/portmemo-start.sh
+```
+
 ## Verify
 
 ```bash
