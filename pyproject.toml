@@ -7,7 +7,7 @@ name = "portmemo"
 version = "0.1.0"
 description = "Portmemo — a neutral, user-owned memory layer that carries your context between AI assistants."
 readme = "README.md"
-requires-python = ">=3.13,<3.14"
+requires-python = ">=3.12,<3.14"
 license = { text = "MIT" }
 authors = [{ name = "Portmemo contributors" }]
 dependencies = [
