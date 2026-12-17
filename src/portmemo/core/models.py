@@ -47,8 +47,12 @@ class Source(StrEnum):
 
 class Assistant(StrEnum):
     CHATGPT = "chatgpt"
+    OPENAI_DOTS = "openai-dots"
     CLAUDE = "claude"
+    CLAUDE_DUET = "claude-duet"
     GEMINI = "gemini"
+    GEMINI_MINIS = "gemini-minis"
+    GROK_BOT = "grok-bot"
     META_MUSE = "meta-muse"
     COPILOT = "copilot"
     GENERIC = "generic"
@@ -56,11 +60,16 @@ class Assistant(StrEnum):
     KIMI = "kimi"
     DOUBAO = "doubao"
     QWEN = "qwen"
+    DEEPSEEK = "deepseek"
     YUANBAO = "yuanbao"
     WENXIN = "wenxin"
     ZHIPU = "zhipu"
     XINGHUO = "xinghuo"
     XIAOYI = "xiaoyi"
+    MINIMAX = "minimax"
+    GROK = "grok"
+    PERPLEXITY = "perplexity"
+    MISTRAL = "mistral"
 
 
 class Destination(StrEnum):
@@ -91,8 +100,12 @@ class DocumentStatus(StrEnum):
 
 ASSISTANT_LABELS = {
     Assistant.CHATGPT: "ChatGPT",
+    Assistant.OPENAI_DOTS: "OpenAI Dots",
     Assistant.CLAUDE: "Claude",
+    Assistant.CLAUDE_DUET: "Claude Duet",
     Assistant.GEMINI: "Gemini",
+    Assistant.GEMINI_MINIS: "Gemini Minis",
+    Assistant.GROK_BOT: "Grok Bot",
     Assistant.META_MUSE: "Meta Muse",
     Assistant.COPILOT: "Copilot",
     Assistant.GENERIC: "Another assistant",
@@ -103,11 +116,16 @@ ASSISTANT_LABELS.update(
         Assistant.KIMI: "Kimi",
         Assistant.DOUBAO: "Doubao (豆包)",
         Assistant.QWEN: "Qwen (千问)",
+        Assistant.DEEPSEEK: "DeepSeek",
         Assistant.YUANBAO: "Yuanbao (元宝)",
         Assistant.WENXIN: "Wenxin / Wenxiaoyan (文心/文小言)",
         Assistant.ZHIPU: "Zhipu Qingyan (智谱清言)",
         Assistant.XINGHUO: "iFlytek Spark (讯飞星火)",
         Assistant.XIAOYI: "Xiaoyi (小艺)",
+        Assistant.MINIMAX: "MiniMax (海螺 AI)",
+        Assistant.GROK: "Grok",
+        Assistant.PERPLEXITY: "Perplexity",
+        Assistant.MISTRAL: "Mistral Le Chat",
     }
 )
 DESTINATION_LABELS = {

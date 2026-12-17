@@ -54,7 +54,26 @@ def test_digitalmate_simulated_memory_integration_maps_every_item(tmp_path: Path
 
 def test_chinese_prompt_kits_and_parser_aliases() -> None:
     keys = {k.key for k in PROMPT_KITS}
-    assert {"canonical-zh", "kimi", "doubao", "qwen", "yuanbao", "wenxiaoyan", "xiaoyi"} <= keys
+    assert {
+        "canonical-zh",
+        "kimi",
+        "doubao",
+        "qwen",
+        "deepseek",
+        "yuanbao",
+        "wenxiaoyan",
+        "xiaoyi",
+        "zhipu",
+        "xinghuo",
+        "minimax",
+        "grok",
+        "perplexity",
+        "mistral",
+        "openai-dots",
+        "claude-duet",
+        "gemini-minis",
+        "grok-bot",
+    } <= keys
     text = """## 身份
 - 用户是林薇，一名产品设计师，常驻深圳。
 - 用户喜欢喝燕麦拿铁。（推断）

@@ -6,7 +6,7 @@
 
 <p align="center">
   <strong>Import memory from any assistant into DigitalMate.</strong><br>
-  Bring what Kimi, Doubao, Qwen, ChatGPT, Claude and other assistants know about you —
+  Bring what Kimi, Doubao, Qwen, DeepSeek, ChatGPT, Claude and other assistants know about you —
   review it, keep what matters and add it to DigitalMate.
 </p>
 
@@ -28,7 +28,7 @@
 
 Pick the assistant you have been talking to, copy its migration message, bring the answer back and choose what to keep. The selected memories land in DigitalMate’s own “About you” memory sheet — arranged into the sections DigitalMate uses every day. Memory flows one way: from another assistant into DigitalMate.
 
-- **Any assistant** — Kimi, Doubao, Qwen, Yuanbao, Wenxiaoyan, Xiaoyi, ChatGPT, Claude, Gemini, Meta Muse and Copilot.
+- **Any assistant** — Kimi, Doubao, Qwen, DeepSeek, Yuanbao, Wenxiaoyan, Xiaoyi, Zhipu Qingyan, iFlytek Spark, MiniMax, ChatGPT, OpenAI Dots, Claude, Claude Duet, Gemini, Gemini Minis, Meta Muse, Copilot, Grok, Grok Bot, Perplexity and Mistral Le Chat.
 - **You choose every memory** — edit, keep or drop each card. Inferred facts ask for confirmation, secrets are removed before review and private facts stay on-device.
 - **DigitalMate memory, in its place** — Background, Communication style, Interests and preferences, Current focus, People, Boundaries and do-not-say, Tools and environment, Health and dietary, Other things to remember, and Private — only you.
 - **Local-first** — imports, history, audit and backups live on this device. No account, cloud or telemetry.
@@ -38,7 +38,7 @@ Pick the assistant you have been talking to, copy its migration message, bring t
 <summary><strong>All tools</strong> — the full list, grouped</summary>
 
 **📥 Import**
-- **Source picker** — 11 assistants, Chinese assistants first.
+- **Source picker** — 22 assistants, Chinese assistants first.
 - **Prompt kit** — copy the tailored English or Chinese migration message and open the assistant in one click.
 - **Reply composer** — paste the answer or press **Paste** to read the clipboard, then tap **Read my memory**.
 - **Review cards** — edit, keep or drop every memory; **Select all ready** / **Select none**; adjust subject, scope and privacy; inferred, sensitive, private and **secret removed** badges.
@@ -175,14 +175,25 @@ Open **http://127.0.0.1:8765**. The first run opens directly inside DigitalMate 
 | **Kimi** | Chinese Memory Space message → paste reply |
 | **Doubao** | Chinese migration message (豆包记忆) → paste reply |
 | **Qwen** | Chinese migration message (千问记忆) → paste reply |
+| **DeepSeek** | Chinese migration message → paste reply |
 | **Yuanbao** | Chinese migration message (元宝) → paste reply |
 | **Wenxiaoyan** | Chinese migration message (文心/文小言) → paste reply |
 | **Xiaoyi** | Chinese migration message (小艺) → paste reply |
+| **Zhipu Qingyan** | Chinese migration message (智谱清言/GLM) → paste reply |
+| **iFlytek Spark** | Chinese migration message (讯飞星火) → paste reply |
+| **MiniMax** | Chinese migration message (海螺 AI) → paste reply |
 | **ChatGPT** | Ready-to-send migration message → paste reply |
+| **OpenAI Dots** | Dot notes + ChatGPT memory migration message → paste reply |
 | **Claude** | Project-aware migration message → paste reply |
+| **Claude Duet** | Proactive-agent context + Projects migration message → paste reply |
 | **Gemini** | Personal-context migration message → paste reply |
+| **Gemini Minis** | Mini routines + personal-context migration message → paste reply |
 | **Meta Muse** | Muse-tailored migration message → paste reply |
 | **Copilot** | Copilot-tailored migration message → paste reply |
+| **Grok** | Memories-aware migration message → paste reply |
+| **Grok Bot** | Named Bot context + Memories migration message → paste reply |
+| **Perplexity** | Memory & Spaces migration message → paste reply |
+| **Mistral Le Chat** | Memories-aware migration message → paste reply |
 
 </details>
 

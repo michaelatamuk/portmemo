@@ -1,6 +1,8 @@
 export type AssistantKey =
-  | "chatgpt" | "claude" | "gemini" | "meta-muse" | "copilot"
-  | "kimi" | "doubao" | "qwen" | "yuanbao" | "wenxin" | "zhipu" | "xinghuo" | "xiaoyi" | "generic";
+  | "chatgpt" | "openai-dots" | "claude" | "claude-duet" | "gemini" | "gemini-minis" | "meta-muse" | "copilot"
+  | "grok" | "grok-bot" | "perplexity" | "mistral"
+  | "kimi" | "doubao" | "qwen" | "deepseek" | "yuanbao" | "wenxin"
+  | "zhipu" | "xinghuo" | "xiaoyi" | "minimax" | "generic";
 
 export type DestinationKey = "claude" | "chatgpt" | "gemini" | "meta-muse" | "copilot" | "digitalmate" | "jiuwenswarm" | "generic";
 export type Sensitivity = "normal" | "sensitive" | "private";

@@ -83,11 +83,25 @@ CLAUDE_PROMPT = _variant(
     "snapshot of what you reliably know about me. The output is going verbatim into a new AI's "
     "memory, so quality matters more than completeness."
 )
+CLAUDE_DUET_PROMPT = _variant(
+    "You are Claude Duet — Anthropic's proactive agent in Claude. You are helping me migrate context "
+    "from one AI assistant to another. Using your own context and notes from connected apps, plus what "
+    "you remember about me from our past conversations and Projects, compile a portable memory snapshot "
+    "of what you reliably know about me. The output is going verbatim into a new AI's memory, so quality "
+    "matters more than completeness."
+)
 GEMINI_PROMPT = _variant(
     "You are Gemini. You are helping me migrate context from one AI assistant to another. Using "
     "what you remember about me from our past conversations and personal context, compile a portable "
     "memory snapshot of what you reliably know about me. The output is going verbatim into a new AI's "
     "memory, so quality matters more than completeness."
+)
+GEMINI_MINIS_PROMPT = _variant(
+    "You are a Gemini Mini — a dedicated agent in Google Gemini. You are helping me migrate context "
+    "from one AI assistant to another. Using your own context and routines, plus what you remember "
+    "about me from our past conversations and personal context, compile a portable memory snapshot of "
+    "what you reliably know about me. The output is going verbatim into a new AI's memory, so quality "
+    "matters more than completeness."
 )
 META_MUSE_PROMPT = _variant(
     "You are Meta Muse. You are helping me migrate context from one AI assistant to another. Using "
@@ -100,6 +114,38 @@ COPILOT_PROMPT = _variant(
     "Using what you remember about me from our past conversations, compile a portable memory snapshot "
     "of what you reliably know about me. The output is going verbatim into a new AI's memory, so "
     "quality matters more than completeness."
+)
+OPENAI_DOTS_PROMPT = _variant(
+    "You are an OpenAI Dot — an always-on agent inside ChatGPT. You are helping me migrate context from "
+    "one AI assistant to another. Using your own saved notes about my preferences, decisions and ongoing "
+    "work, relevant ChatGPT memory and our past conversations, compile a portable memory snapshot of what "
+    "you reliably know about me. The output is going verbatim into a new AI's memory, so quality matters "
+    "more than completeness."
+)
+GROK_PROMPT = _variant(
+    "You are Grok. You are helping me migrate context from one AI assistant to another. Using what "
+    "you remember about me from our past conversations and Memories, compile a portable memory "
+    "snapshot of what you reliably know about me. The output is going verbatim into a new AI's memory, "
+    "so quality matters more than completeness."
+)
+GROK_BOT_PROMPT = _variant(
+    "You are a Grok Bot — a named bot in Grok with its own context, skills and routines. You are "
+    "helping me migrate context from one AI assistant to another. Using your own context and what "
+    "you reliably know about me from Grok Memories and our past conversations, compile a portable "
+    "memory snapshot of what you reliably know about me. The output is going verbatim into a new AI's "
+    "memory, so quality matters more than completeness."
+)
+PERPLEXITY_PROMPT = _variant(
+    "You are Perplexity. You are helping me migrate context from one AI assistant to another. Using "
+    "what you remember about me from our past conversations, Spaces and Memory, compile a portable "
+    "memory snapshot of what you reliably know about me. The output is going verbatim into a new AI's "
+    "memory, so quality matters more than completeness."
+)
+MISTRAL_PROMPT = _variant(
+    "You are Mistral Le Chat. You are helping me migrate context from one AI assistant to another. "
+    "Using what you remember about me from our past conversations and Memories, compile a portable "
+    "memory snapshot of what you reliably know about me. The output is going verbatim into a new AI's "
+    "memory, so quality matters more than completeness."
 )
 EVIDENCE_PROMPT = (
     f"{_CANONICAL_PREAMBLE}\n\n{_OUTPUT_RULES}\n{_EVIDENCE_RULE}\n{_CONTINUATION_RULE}\n\n{_SECTIONS}\n"
@@ -189,12 +235,27 @@ WENXIAOYAN_PROMPT = _zh_prompt(
 XIAOYI_PROMPT = _zh_prompt(
     "你是华为小艺。你正在帮我把上下文从一个 AI 助手（小艺）迁移到另一个 AI 助手（例如 DigitalMate）。请利用你在设备与过往对话中可靠掌握的关于我的信息，整理一份关于我的可移植记忆快照。输出会直接进入新 AI 的记忆，因此质量比完整更重要。"
 )
+DEEPSEEK_PROMPT = _zh_prompt(
+    "你是 DeepSeek。你正在帮我把上下文从一个 AI 助手迁移到另一个 AI 助手。请利用你对我的了解与过往对话中可靠的信息，整理一份关于我的可移植记忆快照。输出会直接进入新 AI 的记忆，因此质量比完整更重要。"
+)
+ZHIPU_PROMPT = _zh_prompt(
+    "你是智谱清言（GLM）。你正在帮我把上下文从一个 AI 助手迁移到另一个 AI 助手。请利用你对我的了解与过往对话中可靠的信息，整理一份关于我的可移植记忆快照。输出会直接进入新 AI 的记忆，因此质量比完整更重要。"
+)
+XINGHUO_PROMPT = _zh_prompt(
+    "你是讯飞星火。你正在帮我把上下文从一个 AI 助手迁移到另一个 AI 助手。请利用你对我的了解与过往对话中可靠的信息，整理一份关于我的可移植记忆快照。输出会直接进入新 AI 的记忆，因此质量比完整更重要。"
+)
+MINIMAX_PROMPT = _zh_prompt(
+    "你是 MiniMax 海螺 AI。你正在帮我把上下文从一个 AI 助手迁移到另一个 AI 助手。请利用你对我的了解与过往对话中可靠的信息，整理一份关于我的可移植记忆快照。输出会直接进入新 AI 的记忆，因此质量比完整更重要。"
+)
 
 PROMPT_KITS: tuple[PromptKit, ...] = (
     PromptKit("canonical", "Canonical", "generic", "Works with any assistant.", "migrate.md", CANONICAL_PROMPT),
     PromptKit("chatgpt", "ChatGPT", "chatgpt", "Tailored for ChatGPT memory.", "chatgpt.md", CHATGPT_PROMPT),
+    PromptKit("openai-dots", "OpenAI Dots", "openai-dots", "Uses your Dot's own notes plus ChatGPT memory.", "openai-dots.md", OPENAI_DOTS_PROMPT),
     PromptKit("claude", "Claude", "claude", "Tailored for Claude and Projects.", "claude.md", CLAUDE_PROMPT),
+    PromptKit("claude-duet", "Claude Duet", "claude-duet", "Uses Duet's proactive agent context and Claude memory.", "claude-duet.md", CLAUDE_DUET_PROMPT),
     PromptKit("gemini", "Gemini", "gemini", "Tailored for Gemini personal context.", "gemini.md", GEMINI_PROMPT),
+    PromptKit("gemini-minis", "Gemini Minis", "gemini-minis", "Uses your Gemini Mini's routines and personal context.", "gemini-minis.md", GEMINI_MINIS_PROMPT),
     PromptKit(
         "meta-muse",
         "Meta Muse",
@@ -204,6 +265,10 @@ PROMPT_KITS: tuple[PromptKit, ...] = (
         META_MUSE_PROMPT,
     ),
     PromptKit("copilot", "Copilot", "copilot", "Tailored for Microsoft Copilot memory.", "copilot.md", COPILOT_PROMPT),
+    PromptKit("grok", "Grok", "grok", "Uses Grok's Memories and past conversations.", "grok.md", GROK_PROMPT),
+    PromptKit("grok-bot", "Grok Bot", "grok-bot", "Uses a Grok Bot's own context, skills and memories.", "grok-bot.md", GROK_BOT_PROMPT),
+    PromptKit("perplexity", "Perplexity", "perplexity", "Uses Perplexity's Memory and Spaces.", "perplexity.md", PERPLEXITY_PROMPT),
+    PromptKit("mistral", "Mistral Le Chat", "mistral", "Uses Le Chat's Memories and past conversations.", "mistral.md", MISTRAL_PROMPT),
     PromptKit(
         "evidence",
         "With evidence quotes",
@@ -219,6 +284,10 @@ PROMPT_KITS: tuple[PromptKit, ...] = (
     PromptKit("yuanbao", "Yuanbao", "yuanbao", "Uses Tencent Yuanbao's knowledge of you.", "yuanbao.md", YUANBAO_PROMPT),
     PromptKit("wenxiaoyan", "Wenxiaoyan", "wenxin", "Uses Wenxin / Wenxiaoyan's knowledge of you.", "wenxiaoyan.md", WENXIAOYAN_PROMPT),
     PromptKit("xiaoyi", "Xiaoyi", "xiaoyi", "Moves preferences known by Huawei Xiaoyi into DigitalMate and other assistants.", "xiaoyi.md", XIAOYI_PROMPT),
+    PromptKit("deepseek", "DeepSeek", "deepseek", "Uses DeepSeek's knowledge of you and past conversations.", "deepseek.md", DEEPSEEK_PROMPT),
+    PromptKit("zhipu", "Zhipu Qingyan", "zhipu", "Uses Zhipu Qingyan / GLM's knowledge of you and past conversations.", "zhipu.md", ZHIPU_PROMPT),
+    PromptKit("xinghuo", "iFlytek Spark", "xinghuo", "Uses iFlytek Spark's knowledge of you and past conversations.", "xinghuo.md", XINGHUO_PROMPT),
+    PromptKit("minimax", "MiniMax", "minimax", "Uses MiniMax / Hailuo's knowledge of you and past conversations.", "minimax.md", MINIMAX_PROMPT),
 )
 
 PROMPT_BY_KEY = {kit.key: kit for kit in PROMPT_KITS}
