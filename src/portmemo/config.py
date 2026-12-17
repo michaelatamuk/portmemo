@@ -47,29 +47,24 @@ class Settings:
         return tuple(sorted(origins))
 
     def host_allowlist(self) -> tuple[str, ...]:
-        """Host header values allowed (with optional port)."""
-        if self.bind_is_loopback:
-            names = ["127.0.0.1", "localhost", "[::1]"]
-        else:
-            names = [self.host]
+        """Host header values allowed: loopback plus explicit public hosts (bare or host:port)."""
+        names = ["127.0.0.1", "localhost", "[::1]"] if self.bind_is_loopback else [self.host]
         names.extend(self.allowed_hosts)
         out: list[str] = []
         for name in names:
-            name = name.strip().lower()
+            name = name.strip().lower().rstrip("/")
             if not name:
                 continue
-            if ":" in name and not name.startswith("["):
-                # IPv4 or hostname with explicit port: use as given; hostname only gets both forms
-                out.append(name)
-                host_part = name.rsplit(":", 1)[0]
-                if host_part not in ("127.0.0.1", "localhost"):
-                    out.append(f"{host_part}:{self.port}")
+            if (":" in name and not name.startswith("[")) or name.endswith("]"):
+                # Explicit host:port (e.g. example.com:443) or IPv6 literal.
+                if name.startswith("["):
+                    out.extend([name, f"{name}:{self.port}"])
+                else:
+                    out.append(name)
                 continue
-            out.append(f"{name}:{self.port}")
-            if name.startswith("["):
-                out.append(f"{name}:{self.port}")
-            elif self.port == 80:
-                out.append(name)
+            # Reverse proxies and tunnels usually forward the bare public hostname;
+            # direct loopback requests include the port.
+            out.extend([name, f"{name}:{self.port}"])
         return tuple(dict.fromkeys(out))
 
 
