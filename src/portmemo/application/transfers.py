@@ -3,12 +3,20 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 from portmemo.application.context import AppContext, ensure_initialized, request_fingerprint
 from portmemo.application.onboarding import mark_first_handoff, mark_first_transfer
+from portmemo.connectors.digitalmate import (
+    build_digitalmate_profile,
+    digitalmate_profile_json,
+    digitalmate_profile_to_markdown,
+    extract_digitalmate_profile,
+)
+from portmemo.connectors.jiuwenswarm import build_jiuwenswarm_markdown, read_jiuwenswarm_source
 from portmemo.core.errors import ConflictError, DomainValidationError, NotFoundError, SecretDetectedError
 from portmemo.core.ids import is_valid_id, new_id, validate_scope
 from portmemo.core.models import (
@@ -54,6 +62,25 @@ class AcceptedCandidate(BaseModel):
         return validate_scope(value)
 
 
+def _normalize_source_input(source_assistant: str | None, raw_markdown: str) -> tuple[str, str | None]:
+    """Adapt DigitalMate profile/backup JSON into canonical snapshot Markdown before parsing."""
+    stripped = raw_markdown.strip()
+    if source_assistant == "digitalmate" or stripped.startswith("{"):
+        try:
+            payload = json.loads(stripped)
+        except ValueError:
+            payload = None
+        if payload is not None:
+            profile = extract_digitalmate_profile(payload)
+            if profile is not None:
+                return digitalmate_profile_to_markdown(profile), "digitalmate"
+        if source_assistant == "digitalmate":
+            raise DomainValidationError(
+                "Paste a DigitalMate profile JSON (name, sections…) or a DigitalMate Web backup JSON."
+            )
+    return raw_markdown, None
+
+
 def parse_preview(ctx: AppContext, raw_markdown: str, assistant: str | None = None) -> dict[str, Any]:
     if assistant is not None:
         try:
@@ -64,7 +91,10 @@ def parse_preview(ctx: AppContext, raw_markdown: str, assistant: str | None = No
         raise DomainValidationError("raw_markdown must be a string.")
     if len(raw_markdown) > _DOC_MAX:
         raise DomainValidationError("Snapshot is too large (200000 character limit).")
-    return parse_snapshot(raw_markdown).model_dump(mode="json")
+    effective, connector = _normalize_source_input(assistant, raw_markdown)
+    payload = parse_snapshot(effective).model_dump(mode="json")
+    payload["connector"] = connector
+    return payload
 
 
 def _scan_fields(fields: dict[str, str]) -> None:
@@ -168,7 +198,8 @@ def build_transfer(
         request = handoff if isinstance(handoff, PackRequest) else PackRequest.model_validate(handoff)
     except Exception as exc:  # noqa: BLE001
         raise DomainValidationError("Invalid transfer input.", details={"reason": str(exc).splitlines()[0]}) from exc
-    sanitized, raw_findings = redact(raw_markdown.replace("\r\n", "\n").replace("\r", "\n"))
+    effective_markdown, connector = _normalize_source_input(source_assistant, raw_markdown)
+    sanitized, raw_findings = redact(effective_markdown.replace("\r\n", "\n").replace("\r", "\n"))
     with ctx.workspace.session() as session:
         ensure_initialized(session.state.profile)
         now = ctx.now_iso()
@@ -444,6 +475,42 @@ def clear_transfers(ctx: AppContext, *, actor: str = "local-user") -> dict[str, 
             session.delete_transfer(transfer_id)
         session.add_audit("transfers.cleared", actor, {"deleted": len(ids), "tokens_revoked": revoked})
         return {"deleted": len(ids), "tokens_revoked": revoked}
+
+
+def export_handoff_to_target(
+    ctx: AppContext, transfer_id: str, pack_id: str, target: str, *, actor: str = "local-user"
+) -> tuple[str, str, str]:
+    """Adapt a built handoff into a destination-native artifact (DigitalMate JSON / jiuwenswarm Markdown)."""
+    if target not in ("digitalmate", "jiuwenswarm"):
+        raise DomainValidationError("target must be digitalmate or jiuwenswarm.")
+    with ctx.workspace.session() as session:
+        state = session.state
+        transfer = state.transfers.get(transfer_id)
+        if transfer is None:
+            raise NotFoundError("Transfer not found.")
+        pack = next((p for p in transfer.packs if p.id == pack_id), None)
+        if pack is None:
+            raise NotFoundError("Handoff not found.")
+        now = ctx.now_iso()
+        if target == "digitalmate":
+            profile = build_digitalmate_profile(transfer, pack, now_iso=now)
+            body = digitalmate_profile_json(profile)
+            filename, media = "digitalmate-profile.json", "application/json; charset=utf-8"
+        else:
+            body = build_jiuwenswarm_markdown(transfer, pack, now_iso=now)
+            filename, media = "jiuwenswarm-handoff.md", "text/markdown; charset=utf-8"
+        session.add_audit(
+            "handoff.adapted",
+            actor,
+            {"transfer_id": transfer_id, "pack_id": pack_id, "target": target, "selected_count": len(pack.selected_record_ids)},
+        )
+    return filename, media, body
+
+
+def read_jiuwenswarm_source_view(ctx: AppContext) -> dict[str, Any]:
+    """Read the local jiuwenswarm workspace (env/default path only) and return snapshot Markdown."""
+    source = read_jiuwenswarm_source()
+    return {"source": "jiuwenswarm", "root": str(source.root), "files": source.files, "raw_markdown": source.markdown, "warnings": source.warnings}
 
 
 def pack_download_payload(pack: SavedPack, fmt: str) -> tuple[str, str, str]:

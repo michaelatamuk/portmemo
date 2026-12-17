@@ -41,6 +41,16 @@ portmemo doctor
 portmemo reindex
 ```
 
+## Native connectors and Chinese sources
+
+- **jiuwenswarm → Portmemo:** web UI `Load from local jiuwenswarm` reads `USER.md`, project `MEMORY.md` and recent `daily_memory` files (path from `PORTMEMO_JIUWENSWARM_HOME` / `JIUWENSWARM_DATA_DIR`, default `~/.jiuwenswarm`). No core changes, no session scraping.
+- **Portmemo → jiuwenswarm:** every handoff downloads a merge-ready `jiuwenswarm-handoff.md` (`USER.md`/`MEMORY.md` fragment plus chat-ready pack).
+- **DigitalMate → Portmemo:** paste a DigitalMate profile JSON or DigitalMate Web backup JSON; only the memory profile is converted.
+- **Portmemo → DigitalMate:** every handoff downloads a `digitalmate-profile.json` in the MemoryProfile contract accepted by DigitalMate's *Import profile* flow (only handoff-selected items; private never).
+- **Chinese sources:** prompt kits in `prompts/` for Kimi, Doubao (豆包), Qwen (千问), Yuanbao (元宝), Wenxiaoyan (文心/文小言), Xiaoyi (小艺) plus a Chinese canonical prompt; parser accepts Chinese section headings and `(推断)`/`（推断）`.
+
+Details and market notes: [docs/integrations.md](docs/integrations.md).
+
 ## MCP for agents
 
 Each token is bound to one transfer session, read-only, hashed at rest and revocable. Create one in a built transfer's **Hand off to an agent** section.

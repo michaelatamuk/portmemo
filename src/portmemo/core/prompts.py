@@ -116,6 +116,80 @@ class PromptKit:
     text: str
 
 
+_ZH_RULES = """产出规则
+- 只输出一个 Markdown 文本块，使用下面的章节标题。没有可靠内容的章节请省略，不要编造占位内容。
+- 每条项目符号用第三人称（“用户”“他们”）描述我。
+- 每条只写一个事实句，不要过渡语或叙述。
+- 不确定的内容在句末标注“(推断)”。
+- 除非明显重要，否则跳过一次性陈述。
+- 除非我明确要求你记住，否则跳过敏感信息（健康状况、财务细节、心理健康）。
+- 最多 2000 字。"""
+
+_ZH_CONTINUATION = "- 续写规则：如果无法控制在 2000 字以内，请优先保留 身份、职业与工作、正在进行的项目、沟通偏好、工作风格与价值观，并说明省略了什么。"
+
+_ZH_SECTIONS = """章节
+
+## 身份
+姓名、代词、年龄段、现居城市/国家、时区、使用语言。
+
+## 职业与工作
+职位、公司或自由职业、行业、团队或职能、主要职责。如了解，请写日常使用的技术栈和工具。
+
+## 沟通偏好
+希望的语气（随意/正式、直接/温和）。偏好的回答长度。输出格式偏好（Markdown、纯文本、代码块）。我要求避免的内容。
+
+## 重要联系人
+伴侣、孩子、近亲、朋友、经常提到的同事。名字 + 关系 + 重要细节。
+
+## 健康与饮食
+过敏、饮食限制、无障碍需求。只写我本人明确说过的内容。
+
+## 兴趣与爱好
+我反复关注的话题。运动、音乐、游戏、阅读口味。
+
+## 正在进行的项目
+我请你协助的活跃个人或职业项目。状态、目标、限制。
+
+## 工作风格与价值观
+我如何做决定、什么激励我、什么让我受挫。我明确要求你做或不要做的事。
+
+## 工具与环境
+我常用的设备、操作系统、应用、服务、语言、框架。
+
+## 其他长期信息
+不适合上面章节、且未来一年内不太可能改变的重要信息。"""
+
+_ZH_CANONICAL_PREAMBLE = (
+    "你正在帮我把上下文从一个 AI 助手迁移到另一个 AI 助手。请根据我们过去的对话，整理一份关于我的可移植记忆快照。"
+    "输出会直接进入新 AI 的记忆，因此质量比完整更重要。"
+)
+
+
+def _zh_prompt(preamble: str, *, continuation: bool = True) -> str:
+    rules = _ZH_RULES + (f"\n{_ZH_CONTINUATION}" if continuation else "")
+    return f"{preamble}\n\n{rules}\n\n{_ZH_SECTIONS}\n"
+
+
+ZH_CANONICAL_PROMPT = _zh_prompt(_ZH_CANONICAL_PREAMBLE, continuation=False)
+KIMI_PROMPT = _zh_prompt(
+    "你是 Kimi。你正在帮我把上下文从一个 AI 助手迁移到另一个 AI 助手。请利用“记忆空间”和过往会话中保存的信息，整理一份关于我的可移植记忆快照。输出会直接进入新 AI 的记忆，因此质量比完整更重要。"
+)
+DOUBAO_PROMPT = _zh_prompt(
+    "你是豆包。你正在帮我把上下文从一个 AI 助手迁移到另一个 AI 助手。请利用你对我的记忆以及过往对话中可靠的信息，整理一份关于我的可移植记忆快照。输出会直接进入新 AI 的记忆，因此质量比完整更重要。"
+)
+QWEN_PROMPT = _zh_prompt(
+    "你是通义千问（Qwen）。你正在帮我把上下文从一个 AI 助手迁移到另一个 AI 助手。请利用你的记忆与过往对话中可靠的信息，整理一份关于我的可移植记忆快照。输出会直接进入新 AI 的记忆，因此质量比完整更重要。"
+)
+YUANBAO_PROMPT = _zh_prompt(
+    "你是腾讯元宝。你正在帮我把上下文从一个 AI 助手迁移到另一个 AI 助手。请利用你对我的了解与过往对话中可靠的信息，整理一份关于我的可移植记忆快照。输出会直接进入新 AI 的记忆，因此质量比完整更重要。"
+)
+WENXIAOYAN_PROMPT = _zh_prompt(
+    "你是文小言（文心一言）。你正在帮我把上下文从一个 AI 助手迁移到另一个 AI 助手。请利用你对我的了解与过往对话中可靠的信息，整理一份关于我的可移植记忆快照。输出会直接进入新 AI 的记忆，因此质量比完整更重要。"
+)
+XIAOYI_PROMPT = _zh_prompt(
+    "你是华为小艺。你正在帮我把上下文从一个 AI 助手（小艺）迁移到另一个 AI 助手（例如 DigitalMate）。请利用你在设备与过往对话中可靠掌握的关于我的信息，整理一份关于我的可移植记忆快照。输出会直接进入新 AI 的记忆，因此质量比完整更重要。"
+)
+
 PROMPT_KITS: tuple[PromptKit, ...] = (
     PromptKit("canonical", "Canonical", "generic", "Works with any assistant.", "migrate.md", CANONICAL_PROMPT),
     PromptKit("chatgpt", "ChatGPT", "chatgpt", "Tailored for ChatGPT memory.", "chatgpt.md", CHATGPT_PROMPT),
@@ -138,6 +212,13 @@ PROMPT_KITS: tuple[PromptKit, ...] = (
         "evidence.md",
         EVIDENCE_PROMPT,
     ),
+    PromptKit("canonical-zh", "中文通用", "generic", "适用于任何中文 AI 助手。", "migrate-zh.md", ZH_CANONICAL_PROMPT),
+    PromptKit("kimi", "Kimi", "kimi", "利用 Kimi 记忆空间与过往会话。", "kimi.md", KIMI_PROMPT),
+    PromptKit("doubao", "豆包", "doubao", "利用豆包记忆与过往对话。", "doubao.md", DOUBAO_PROMPT),
+    PromptKit("qwen", "千问", "qwen", "利用通义千问记忆与过往对话。", "qwen.md", QWEN_PROMPT),
+    PromptKit("yuanbao", "元宝", "yuanbao", "利用腾讯元宝对你的了解。", "yuanbao.md", YUANBAO_PROMPT),
+    PromptKit("wenxiaoyan", "文小言", "wenxin", "利用文心/文小言对你的了解。", "wenxiaoyan.md", WENXIAOYAN_PROMPT),
+    PromptKit("xiaoyi", "小艺", "xiaoyi", "把小艺掌握的偏好迁移到 DigitalMate 等新助手。", "xiaoyi.md", XIAOYI_PROMPT),
 )
 
 PROMPT_BY_KEY = {kit.key: kit for kit in PROMPT_KITS}

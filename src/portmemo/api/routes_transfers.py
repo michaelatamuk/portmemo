@@ -112,6 +112,22 @@ def download_handoff(
     )
 
 
+@router.get("/connectors/jiuwenswarm/read")
+def read_jiuwenswarm(request: Request) -> dict[str, Any]:
+    from portmemo.core.errors import DomainValidationError
+
+    try:
+        return transfers.read_jiuwenswarm_source_view(_ctx(request))
+    except FileNotFoundError as exc:
+        raise DomainValidationError(str(exc), code="jiuwenswarm_not_found") from exc
+
+
+@router.get("/transfers/{transfer_id}/handoffs/{pack_id}/export/{target}")
+def export_handoff_target(transfer_id: str, pack_id: str, target: str, request: Request) -> Response:
+    filename, media, body = transfers.export_handoff_to_target(_ctx(request), transfer_id, pack_id, target)
+    return Response(content=body, media_type=media, headers={"Content-Disposition": f'attachment; filename="{filename}"'})
+
+
 @router.get("/tokens")
 def list_tokens(request: Request) -> dict[str, Any]:
     return {"tokens": tokens.list_tokens(_ctx(request))}

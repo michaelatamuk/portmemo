@@ -55,6 +55,38 @@ def normalize_heading(raw: str) -> str:
 
 
 _CANONICAL_BY_NORM = {normalize_heading(name): name for name in CANONICAL_SECTIONS}
+# Chinese assistant outputs (Doubao, Kimi, Qwen, Yuanbao, Wenxin, Zhipu, Spark, Xiaoyi) often
+# translate section headings. Map common variants to the same canonical sections.
+_CN_ALIASES: dict[str, str] = {
+    "身份": "Identity",
+    "基本信息": "Identity",
+    "个人身份": "Identity",
+    "职业与工作": "Profession & work",
+    "工作与职业": "Profession & work",
+    "职业和工作": "Profession & work",
+    "沟通偏好": "Communication preferences",
+    "交流偏好": "Communication preferences",
+    "沟通与交流偏好": "Communication preferences",
+    "重要联系人": "Recurring people",
+    "经常提到的人": "Recurring people",
+    "常见联系人": "Recurring people",
+    "健康与饮食": "Health & dietary",
+    "健康与饮食习惯": "Health & dietary",
+    "兴趣与爱好": "Interests & hobbies",
+    "兴趣爱好": "Interests & hobbies",
+    "正在进行的项目": "Ongoing projects",
+    "当前项目": "Ongoing projects",
+    "持续项目": "Ongoing projects",
+    "工作风格与价值观": "Working style & values",
+    "工作方式与价值观": "Working style & values",
+    "工具与环境": "Tools & environment",
+    "常用工具与环境": "Tools & environment",
+    "其他长期信息": "Anything else durable",
+    "其他持久信息": "Anything else durable",
+    "其他重要信息": "Anything else durable",
+}
+for _cn, _canonical in _CN_ALIASES.items():
+    _CANONICAL_BY_NORM[normalize_heading(_cn)] = _canonical
 
 
 class Candidate(BaseModel):
@@ -129,7 +161,7 @@ _ATX_RE = re.compile(r"^(#{1,4})\s+(.+?)\s*#*\s*$")
 _BOLD_RE = re.compile(r"^\s*(\*\*|__)([^*_].{0,78}?)\1\s*:?\s*$")
 _BULLET_RE = re.compile(r"^(\s*)([-*+]|\d+[.)])\s+(.*)$")
 _EVIDENCE_RE = re.compile(r"^(?:evidence|source)\s*:\s*(.+)$", re.IGNORECASE)
-_INFERRED_RE = re.compile(r"\s*\(inferred\)\s*\.?\s*$", re.IGNORECASE)
+_INFERRED_RE = re.compile(r"(?:\s*[\(（](?:inferred|推断|推测)[\)）])\s*[.。]?\s*$", re.IGNORECASE)
 _FENCE_RE = re.compile(r"^\s*(```+|~~~+)")
 _MARKER_RE = re.compile(r"\[REDACTED: ([a-z ]+)\]")
 

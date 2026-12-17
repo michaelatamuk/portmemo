@@ -53,6 +53,16 @@ class Assistant(StrEnum):
     COPILOT = "copilot"
     GENERIC = "generic"
     MANUAL = "manual"
+    DIGITALMATE = "digitalmate"
+    JIUWENSWARM = "jiuwenswarm"
+    KIMI = "kimi"
+    DOUBAO = "doubao"
+    QWEN = "qwen"
+    YUANBAO = "yuanbao"
+    WENXIN = "wenxin"
+    ZHIPU = "zhipu"
+    XINGHUO = "xinghuo"
+    XIAOYI = "xiaoyi"
 
 
 class Destination(StrEnum):
@@ -62,6 +72,8 @@ class Destination(StrEnum):
     META_MUSE = "meta-muse"
     COPILOT = "copilot"
     GENERIC = "generic"
+    DIGITALMATE = "digitalmate"
+    JIUWENSWARM = "jiuwenswarm"
 
 
 class PackType(StrEnum):
@@ -88,6 +100,20 @@ ASSISTANT_LABELS = {
     Assistant.GENERIC: "Another assistant",
     Assistant.MANUAL: "Manual note",
 }
+ASSISTANT_LABELS.update(
+    {
+        Assistant.DIGITALMATE: "DigitalMate",
+        Assistant.JIUWENSWARM: "jiuwenswarm",
+        Assistant.KIMI: "Kimi",
+        Assistant.DOUBAO: "Doubao (豆包)",
+        Assistant.QWEN: "Qwen (千问)",
+        Assistant.YUANBAO: "Yuanbao (元宝)",
+        Assistant.WENXIN: "Wenxin / Wenxiaoyan (文心/文小言)",
+        Assistant.ZHIPU: "Zhipu Qingyan (智谱清言)",
+        Assistant.XINGHUO: "iFlytek Spark (讯飞星火)",
+        Assistant.XIAOYI: "Xiaoyi (小艺)",
+    }
+)
 DESTINATION_LABELS = {
     Destination.CHATGPT: "ChatGPT",
     Destination.CLAUDE: "Claude",
@@ -95,6 +121,8 @@ DESTINATION_LABELS = {
     Destination.META_MUSE: "Meta Muse",
     Destination.COPILOT: "Copilot",
     Destination.GENERIC: "Generic assistant / agent",
+    Destination.DIGITALMATE: "DigitalMate",
+    Destination.JIUWENSWARM: "jiuwenswarm",
 }
 SENSITIVITY_RANK = {Sensitivity.NORMAL: 0, Sensitivity.SENSITIVE: 1, Sensitivity.PRIVATE: 2}
 
