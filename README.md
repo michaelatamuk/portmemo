@@ -7,6 +7,10 @@
 ![License MIT](https://img.shields.io/badge/license-MIT-2ea043)
 ![Version 0.3.0](https://img.shields.io/badge/version-0.3.0-2f7754)
 
+<p align="center">
+  <img src="docs/images/hero.png" width="100%" alt="Portmemo — memory import for AI assistants. Your new assistant should know you on day one." />
+</p>
+
 ### Memory import for AI assistants.
 
 **Your new assistant should know you on day one.**
