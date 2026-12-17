@@ -240,9 +240,16 @@ app.addEventListener("change", async (ev) => {
   if (t.dataset.bind) {
     const path = t.dataset.bind; let val = t.type === "checkbox" ? t.checked : t.value;
     if (path.endsWith("budget_value")) val = Number(val) || 1500;
-    if (path.startsWith("new.")) { setPath(S.newT, path.slice(4), val); if (path === "new.source") { /* keep prompt */ } }
-    else if (path.startsWith("handoff.req.")) { const field = path.slice(12); if (field === "pack_type" && val === "work") S.handoff.req.allow_private = false; S.handoff.req[field] = val; S.handoff.req.include_ids = []; S.handoff.req.exclude_ids = []; }
-    render(); if (path.startsWith("handoff.req.") && S.transfer) previewHandoff(); return;
+    if (path.startsWith("new.")) { setPath(S.newT, path.slice(4), val); return; }
+    if (path.startsWith("handoff.req.")) {
+      const field = path.slice(12);
+      if (field === "pack_type" && val === "work") S.handoff.req.allow_private = false;
+      S.handoff.req[field] = val;
+      S.handoff.req.include_ids = []; S.handoff.req.exclude_ids = [];
+      if (S.transfer) previewHandoff();
+      return;
+    }
+    return;
   }
   if (t.dataset.itemCheck) {
     const id = t.dataset.itemCheck; const h = S.handoff.req; const pv = S.handoff.preview; const wasIncluded = pv?.included_record_ids.includes(id); const isAuto = pv?.auto_record_ids.includes(id);

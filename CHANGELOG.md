@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.1.2 — 2026-12-17
+
+### Fixed
+
+- **Real mouse clicks on form action buttons.** Editing a field triggered a `change` event that re-rendered the whole view on blur, replacing the button before its `click` fired. This made **Parse answer** (and handoff controls after editing inputs) fail with a real mouse click while synthetic JS clicks worked. Form `change` handlers now update state in place; handoff settings refresh the preview without replacing the clicked button. Verified with Playwright trusted clicks (`ui_click` / browser smoke, zero console errors).
+- Refreshed README screenshots after the encoding and click fixes.
+
 ## v0.1.1 — 2026-12-17
 
 ### Fixed
