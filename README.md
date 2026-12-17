@@ -25,7 +25,7 @@
 
 **Portmemo imports memory from any AI assistant into DigitalMate.**
 
-- **Any assistant** — ChatGPT, Claude, Gemini, Meta Muse, Copilot, Kimi, Doubao, Qwen, Yuanbao, Wenxiaoyan, Xiaoyi, jiuwenswarm and DigitalMate.
+- **Any assistant** - Kimi, Doubao, Qwen, Yuanbao, Wenxiaoyan, Xiaoyi, ChatGPT, Claude, Gemini, Meta Muse, Copilot and DigitalMate.
 - **You choose** — edit, keep or drop every memory. Secrets are removed before review; private facts stay on-device.
 - **Local** — everything stays on this device. No account, cloud or telemetry.
 
@@ -75,18 +75,13 @@
 </p>
 <p align="center"><sub><strong>History</strong> — view or remove any import.</sub></p>
 
-<p align="center">
-  <img src="docs/images/service.png" alt="Portmemo Service">
-</p>
-<p align="center"><sub><strong>Service</strong> — MCP, handoffs, audit and backups.</sub></p>
-
 <sub>Captured from the fictional sample profile (Maya Chen).</sub>
 
 ---
 
 ## How it works
 
-1. **Pick a source** — copy its migration message, or load DigitalMate/jiuwenswarm directly.
+1. **Pick a source** — copy its migration message, or load a DigitalMate profile/backup directly.
 2. **Paste the reply** — tap **Read my memory**.
 3. **Review** — edit, keep or drop cards. Secrets are already removed.
 4. **Add to DigitalMate** — memories fill DigitalMate’s memory sections and stay in **History**.
@@ -122,9 +117,8 @@ Open **http://127.0.0.1:8765**. A fictional sample profile is already in place.
 
 | Source | How it works |
 |---|---|
-| **ChatGPT, Claude, Gemini, Meta Muse, Copilot, Kimi, Doubao, Qwen, Yuanbao, Wenxiaoyan, Xiaoyi** | Copy the migration message → paste the reply |
+| **Kimi, Doubao, Qwen, Yuanbao, Wenxiaoyan, Xiaoyi, ChatGPT, Claude, Gemini, Meta Muse, Copilot** | Copy the migration message → paste the reply |
 | **DigitalMate** | Paste profile JSON or DigitalMate Web backup |
-| **jiuwenswarm** | Load local `USER.md`, project `MEMORY.md` and daily notes |
 | **Embedded / agents** | `POST /api/transfers` + `GET /api/transfers/{id}/integrate/digitalmate`; MCP at `/mcp` |
 
 ---
@@ -139,7 +133,7 @@ One local FastAPI service serves the API, MCP endpoint and React 19 PWA. Data li
 ```text
 src/portmemo/core/          extraction, secrets, policy, crypto
 src/portmemo/store/         local files + disposable SQLite index
-src/portmemo/connectors/    DigitalMate + jiuwenswarm adapters and memory mapping
+src/portmemo/connectors/    DigitalMate + assistant adapters and memory mapping
 src/portmemo/application/   imports, handoffs, tokens, backup, AI polish, MCP
 src/portmemo/api/           FastAPI service + built React PWA
 src/portmemo/interfaces/    CLI + MCP (HTTP + stdio)
@@ -153,9 +147,9 @@ docs/                       architecture, integrations, screenshots
 <details>
 <summary><strong>API and environment</strong></summary>
 
-- **Imports:** `POST /api/transfers/parse`, `GET /api/prompts`, `GET /api/connectors/jiuwenswarm/read`, `/api/transfers`.
+- **Imports:** `POST /api/transfers/parse`, `GET /api/prompts`, `/api/transfers`.
 - **DigitalMate:** `GET /api/transfers/{id}/integrate/digitalmate`.
-- **Handoffs:** `POST /api/transfers/{id}/handoffs`, `/preview`, `/download`, `/export/{target}`, `/deliver/jiuwenswarm`, `/ai-polish`.
+- **Handoffs:** `POST /api/transfers/{id}/handoffs`, `/preview`, `/download`, `/export/{target}`, `/ai-polish`.
 - **Agents:** `/api/tokens`, MCP at `/mcp` and `portmemo mcp`.
 - **Ops:** `/api/status`, `/api/health`, `/api/settings`, `/api/audit`, `/api/export`, `/api/import`, `/api/backup/encrypted`, `/api/restore/encrypted`, `/api/reindex`, `/api/onboarding`.
 

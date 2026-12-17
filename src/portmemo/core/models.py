@@ -54,7 +54,6 @@ class Assistant(StrEnum):
     GENERIC = "generic"
     MANUAL = "manual"
     DIGITALMATE = "digitalmate"
-    JIUWENSWARM = "jiuwenswarm"
     KIMI = "kimi"
     DOUBAO = "doubao"
     QWEN = "qwen"
@@ -103,7 +102,6 @@ ASSISTANT_LABELS = {
 ASSISTANT_LABELS.update(
     {
         Assistant.DIGITALMATE: "DigitalMate",
-        Assistant.JIUWENSWARM: "jiuwenswarm",
         Assistant.KIMI: "Kimi",
         Assistant.DOUBAO: "Doubao (豆包)",
         Assistant.QWEN: "Qwen (千问)",

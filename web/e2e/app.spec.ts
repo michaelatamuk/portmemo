@@ -29,9 +29,21 @@ test("DigitalMate phone opens with sample memory, memory sheet, history and scre
   // The GUI is a DigitalMate surface, never a landing page.
   await expect(page.getByText("Move your context. Keep your memory where it belongs.")).toHaveCount(0);
   await expect(page.getByRole("button", { name: "Copy message" })).toBeVisible();
-  for (const provider of ["ChatGPT", "Claude", "Gemini", "Meta Muse", "Kimi", "Doubao", "Qwen", "Yuanbao", "Wenxiaoyan", "Xiaoyi"]) {
-    await expect(page.locator(".provider-grid").getByText(provider, { exact: true }).first()).toBeVisible();
-  }
+  const providerNames = await page.locator(".provider-card strong").allTextContents();
+  expect(providerNames).toEqual([
+    "Kimi",
+    "Doubao",
+    "Qwen",
+    "Yuanbao",
+    "Wenxiaoyan",
+    "Xiaoyi",
+    "ChatGPT",
+    "Claude",
+    "Gemini",
+    "Meta Muse",
+    "Copilot",
+    "DigitalMate",
+  ]);
   const phone = page.getByTestId("dm-phone");
   await phone.screenshot({ path: path.join(IMAGES_DIR, "import.png") });
 
@@ -50,19 +62,13 @@ test("DigitalMate phone opens with sample memory, memory sheet, history and scre
   await page.locator(".dm-tabbar").getByRole("link", { name: "Service" }).click();
   await expect(page.getByRole("heading", { name: "The import engine behind DigitalMate" })).toBeVisible();
   await expect(page.getByRole("link", { name: /MCP access/ })).toBeVisible();
-  await page.locator(".svc-metrics__note").evaluate((element) => {
-    (element as HTMLElement).style.display = "none";
-  });
-  await page.screenshot({
-    path: path.join(IMAGES_DIR, "service.png"),
-    clip: { x: 0, y: 0, width: 1440, height: 660 },
-  });
 });
 
 test("import from ChatGPT: prompt, trusted-click parse, review, add to DigitalMate memory", async ({ page, context, request }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/#/");
   await expect(page.getByRole("heading", { name: "Bring your memory to DigitalMate" })).toBeVisible();
+  await page.getByTestId("provider-chatgpt").click();
   await expect(page.getByTestId("import-prompt")).toContainText("migrate context from one AI assistant to another");
   await page.getByTestId("copy-prompt").click();
   await expect(page.getByTestId("toast")).toContainText("Message copied");

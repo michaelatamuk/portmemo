@@ -47,7 +47,7 @@ export function defaultHandoffRequest(): HandoffRequestState {
 export function newTransferDraft(): NewTransferDraft {
   return {
     promptKey: "canonical",
-    source: "chatgpt",
+    source: "kimi",
     raw: "",
     parsed: null,
     accepted: {},

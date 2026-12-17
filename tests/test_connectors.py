@@ -126,22 +126,21 @@ def test_digitalmate_from_profile_and_backup_to_handoff(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="smaller budget"):
         build_digitalmate_chat_handoff(SimpleNamespace(title="Big"), SimpleNamespace(content="x" * 31_000))
-    # integration through HTTP + jiuwenswarm filesystem source
+    # jiuwenswarm is a destination only; import-from-jiuwenswarm is removed
+    from portmemo.core.errors import DomainValidationError
+
+    with pytest.raises(DomainValidationError):
+        transfers.parse_preview(ctx, "# User\n- Prefers concise answers and written summaries.\n", "jiuwenswarm")
     jiuwen = tmp_path / "jiuwenswarm_home"
-    (jiuwen / "profile" / "agent" / "workspace" / "memory" / "atlas").mkdir(parents=True)
+    (jiuwen / "profile" / "agent" / "workspace").mkdir(parents=True)
     (jiuwen / "profile" / "agent" / "workspace" / "USER.md").write_text("# User\n- Prefers concise answers and written summaries.\n", encoding="utf-8")
-    (jiuwen / "profile" / "agent" / "workspace" / "memory" / "atlas" / "MEMORY.md").write_text("# Memory\n- Atlas pricing redesign launches in Q2.\n", encoding="utf-8")
     import os
 
     os.environ["PORTMEMO_JIUWENSWARM_HOME"] = str(jiuwen)
     try:
         client = TestClient(create_app(ctx), base_url="http://127.0.0.1:8765")
         res = client.get("/api/connectors/jiuwenswarm/read")
-        assert res.status_code == 200
-        body = res.json()
-        assert "USER.md" in body["files"] and "Atlas pricing redesign" in body["raw_markdown"]
-        parsed_j = transfers.parse_preview(ctx, body["raw_markdown"], "jiuwenswarm")
-        assert len(parsed_j["candidates"]) == 2
+        assert res.status_code == 404
         exp = client.get(f"/api/transfers/{result['id']}/handoffs/{pack['id']}/export/digitalmate")
         assert exp.status_code == 200 and exp.json()["name"] == "Lin Wei"
         exp2 = client.get(f"/api/transfers/{result['id']}/handoffs/{pack['id']}/export/jiuwenswarm")

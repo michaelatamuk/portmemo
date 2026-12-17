@@ -1,5 +1,5 @@
-"""Destination/source adapters: DigitalMate, jiuwenswarm and Chinese assistant formats.
+"""Destination/source adapters: DigitalMate, jiuwenswarm destination and Chinese assistant formats.
 
-This package is pure (no I/O except the explicitly local jiuwenswarm reader) so core/application
+This package is pure (no I/O except the explicit local jiuwenswarm delivery) so core/application
 can use it without violating the one-way layer rules.
 """

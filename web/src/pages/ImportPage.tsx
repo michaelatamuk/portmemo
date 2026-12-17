@@ -114,9 +114,15 @@ export function ImportPage({
   offline: boolean;
   refresh: () => Promise<boolean>;
 }) {
-  const [draft, setDraft] = useState<NewTransferDraft>(() => loadNewTransferDraft() ?? newTransferDraft());
+  const [draft, setDraft] = useState<NewTransferDraft>(() => {
+    const restored = loadNewTransferDraft() ?? newTransferDraft();
+    if (!PROVIDERS.some((item) => item.id === restored.source)) {
+      return { ...restored, source: PROVIDERS[0].id };
+    }
+    return restored;
+  });
   const [parseError, setParseError] = useState<string | null>(null);
-  const [busy, setBusy] = useState<"parse" | "build" | "source" | null>(null);
+  const [busy, setBusy] = useState<"parse" | "build" | null>(null);
   const [result, setResult] = useState<DigitalMateMemory | null>(null);
   const reviewRef = useRef<HTMLDivElement | null>(null);
   const screenRef = useRef<HTMLDivElement | null>(null);
@@ -197,28 +203,6 @@ export function ImportPage({
       window.setTimeout(() => reviewRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }), 60);
     } catch (error) {
       setParseError(errorMessage(error));
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  async function loadJiuwenswarm() {
-    if (offline) {
-      notify("Offline — cannot read the local jiuwenswarm workspace right now.", true);
-      return;
-    }
-    setBusy("source");
-    setParseError(null);
-    try {
-      const response = await api<{ raw_markdown: string; files: string[] }>("/api/connectors/jiuwenswarm/read");
-      setDraft((prev) => ({ ...prev, raw: response.raw_markdown, source: "jiuwenswarm" }));
-      notify(`Found ${response.files.length} memory file(s) in your jiuwenswarm workspace. Tap “Read my memory”.`);
-    } catch (error) {
-      const message =
-        (error as { code?: string }).code === "jiuwenswarm_not_found"
-          ? "No jiuwenswarm workspace was found on this machine."
-          : errorMessage(error);
-      setParseError(message);
     } finally {
       setBusy(null);
     }
@@ -521,16 +505,6 @@ export function ImportPage({
         </section>
       )}
 
-      {provider.kind === "jiuwenswarm" && (
-        <section className="imp-card imp-block">
-          <h2>Import from your jiuwenswarm workspace</h2>
-          <p>Portmemo can read your local jiuwenswarm memory — USER.md, project memory and daily notes — directly from this computer.</p>
-          <button className="btn btn--sm" onClick={loadJiuwenswarm} disabled={busy !== null || offline} data-testid="load-jiuwenswarm">
-            {busy === "source" ? "Reading workspace…" : "Load from jiuwenswarm"}
-          </button>
-        </section>
-      )}
-
       <section className="dm-composer-card">
         <div className="imp-block__head">
           <h2>Paste {provider.name}’s reply</h2>
@@ -544,9 +518,7 @@ export function ImportPage({
             placeholder={
               provider.kind === "digitalmate"
                 ? "Paste your DigitalMate profile or backup JSON here…"
-                : provider.kind === "jiuwenswarm"
-                  ? "Load your workspace above, or paste a snapshot here…"
-                  : `Paste ${provider.name}’s whole answer here…`
+                : `Paste ${provider.name}’s whole answer here…`
             }
             value={draft.raw}
             onChange={(event) => setDraft((prev) => ({ ...prev, raw: event.target.value }))}

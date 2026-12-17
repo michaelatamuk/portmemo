@@ -6,19 +6,10 @@ which Chinese assistants are the best sources for their onboarding.
 
 ## jiuwenswarm
 
-**From jiuwenswarm (OUT):** Portmemo reads the plain-Markdown user memory owned by jiuwenswarm
-(no core changes, no session scraping):
+jiuwenswarm is supported as a handoff destination. Importing memory from a jiuwenswarm workspace
+is not part of the product.
 
-- data root: `JIUWENSWARM_DATA_DIR` or `~/.jiuwenswarm` (override for Portmemo with
-  `PORTMEMO_JIUWENSWARM_HOME` if the two apps use different homes);
-- `profile/agent/workspace/USER.md` → profile facts;
-- `profile/agent/workspace/memory/<project>/MEMORY.md` → project facts;
-- `profile/agent/workspace/memory/<project>/daily_memory/*.md` (newest 30) → durable notes.
-
-In the web UI: **New transfer → Load from local jiuwenswarm**. The parsed bullets are shown for
-review like any other snapshot; nothing is written to jiuwenswarm.
-
-**To jiuwenswarm (IN, primary):** build a handoff, then use
+**To jiuwenswarm:** build a handoff, then use
 **`jiuwenswarm handoff (.md)`** on the built handoff. It is a merge-ready section for `USER.md`
 (global preferences/profile) or a project's `memory/<project>/MEMORY.md`:
 

@@ -9,22 +9,21 @@ export interface Provider {
   hint: string;
   promptKey: string;
   openUrl?: string;
-  kind: "prompt" | "jiuwenswarm" | "digitalmate";
+  kind: "prompt" | "digitalmate";
 }
 
 export const PROVIDERS: Provider[] = [
-  { id: "chatgpt", name: "ChatGPT", tile: "GPT", color: "#10a37f", hint: "Memory & past chats", promptKey: "chatgpt", openUrl: "https://chatgpt.com/", kind: "prompt" },
-  { id: "claude", name: "Claude", tile: "C", color: "#d97757", hint: "Memory & Projects", promptKey: "claude", openUrl: "https://claude.ai/", kind: "prompt" },
-  { id: "gemini", name: "Gemini", tile: "G", color: "#4285f4", hint: "Personal context", promptKey: "gemini", openUrl: "https://gemini.google.com/app", kind: "prompt" },
-  { id: "meta-muse", name: "Meta Muse", tile: "M", color: "#5b7cfa", hint: "Muse memory", promptKey: "meta-muse", kind: "prompt" },
-  { id: "copilot", name: "Copilot", tile: "Co", color: "#258ffa", hint: "Copilot memory", promptKey: "copilot", openUrl: "https://copilot.microsoft.com/", kind: "prompt" },
   { id: "kimi", name: "Kimi", tile: "K", color: "#1f1f1f", hint: "Memory Space", promptKey: "kimi", openUrl: "https://www.kimi.com/", kind: "prompt" },
   { id: "doubao", name: "Doubao", tile: "D", color: "#2f6bff", hint: "Memory & chats", promptKey: "doubao", openUrl: "https://www.doubao.com/chat/", kind: "prompt" },
   { id: "qwen", name: "Qwen", tile: "Q", color: "#6f4bf2", hint: "Qwen memory", promptKey: "qwen", openUrl: "https://www.qianwen.com/", kind: "prompt" },
   { id: "yuanbao", name: "Yuanbao", tile: "Y", color: "#1aad19", hint: "Yuanbao memory", promptKey: "yuanbao", kind: "prompt" },
   { id: "wenxin", name: "Wenxiaoyan", tile: "W", color: "#2932e1", hint: "Wenxin memory", promptKey: "wenxiaoyan", kind: "prompt" },
   { id: "xiaoyi", name: "Xiaoyi", tile: "X", color: "#c8102e", hint: "Huawei assistant", promptKey: "xiaoyi", kind: "prompt" },
-  { id: "jiuwenswarm", name: "jiuwenswarm", tile: "J", color: "#4b5563", hint: "Local workspace", promptKey: "canonical", kind: "jiuwenswarm" },
+  { id: "chatgpt", name: "ChatGPT", tile: "GPT", color: "#10a37f", hint: "Memory & past chats", promptKey: "chatgpt", openUrl: "https://chatgpt.com/", kind: "prompt" },
+  { id: "claude", name: "Claude", tile: "C", color: "#d97757", hint: "Memory & Projects", promptKey: "claude", openUrl: "https://claude.ai/", kind: "prompt" },
+  { id: "gemini", name: "Gemini", tile: "G", color: "#4285f4", hint: "Personal context", promptKey: "gemini", openUrl: "https://gemini.google.com/app", kind: "prompt" },
+  { id: "meta-muse", name: "Meta Muse", tile: "M", color: "#5b7cfa", hint: "Muse memory", promptKey: "meta-muse", kind: "prompt" },
+  { id: "copilot", name: "Copilot", tile: "Co", color: "#258ffa", hint: "Copilot memory", promptKey: "copilot", openUrl: "https://copilot.microsoft.com/", kind: "prompt" },
   { id: "digitalmate", name: "DigitalMate", tile: "DM", color: "#995f4c", hint: "Profile or backup", promptKey: "canonical", kind: "digitalmate" },
 ];
 

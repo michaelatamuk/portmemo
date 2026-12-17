@@ -1,5 +1,5 @@
 export type AssistantKey =
-  | "chatgpt" | "claude" | "gemini" | "meta-muse" | "copilot" | "digitalmate" | "jiuwenswarm"
+  | "chatgpt" | "claude" | "gemini" | "meta-muse" | "copilot" | "digitalmate"
   | "kimi" | "doubao" | "qwen" | "yuanbao" | "wenxin" | "zhipu" | "xinghuo" | "xiaoyi" | "generic";
 
 export type DestinationKey = "claude" | "chatgpt" | "gemini" | "meta-muse" | "copilot" | "digitalmate" | "jiuwenswarm" | "generic";

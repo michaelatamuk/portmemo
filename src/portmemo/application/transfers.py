@@ -20,7 +20,6 @@ from portmemo.connectors.digitalmate import (
 from portmemo.connectors.jiuwenswarm import (
     build_jiuwenswarm_markdown,
     deliver_to_jiuwenswarm_user_md,
-    read_jiuwenswarm_source,
 )
 from portmemo.core.errors import ConflictError, DomainValidationError, NotFoundError, SecretDetectedError
 from portmemo.core.ids import is_valid_id, new_id, validate_scope
@@ -552,12 +551,6 @@ def deliver_handoff_to_jiuwenswarm(ctx: AppContext, transfer_id: str, pack_id: s
             },
         )
     return {"delivered": True, "target": "jiuwenswarm", "file": "USER.md", **{k: delivered[k] for k in ("backup", "appended_chars", "had_existing_user_md")}}
-
-
-def read_jiuwenswarm_source_view(ctx: AppContext) -> dict[str, Any]:
-    """Read the local jiuwenswarm workspace (env/default path only) and return snapshot Markdown."""
-    source = read_jiuwenswarm_source()
-    return {"source": "jiuwenswarm", "root": str(source.root), "files": source.files, "raw_markdown": source.markdown, "warnings": source.warnings}
 
 
 def pack_download_payload(pack: SavedPack, fmt: str) -> tuple[str, str, str]:
