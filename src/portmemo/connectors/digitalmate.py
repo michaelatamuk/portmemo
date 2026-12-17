@@ -1,9 +1,8 @@
-"""DigitalMate source/destination connector.
+"""DigitalMate destination connector.
 
-Source: DigitalMate Web backup (`digitalmate-web` + `data["digitalmate.web.v2.memoryProfile.v1"]`)
-or a raw MemoryProfile JSON (`name`, `headline`, `summary`, `tags`, `mbti`, `sections[]`).
 Destination: the exact MemoryProfile JSON that DigitalMate Web's "Import profile" accepts (and
-that native DigitalMate can consume through the same profile contract).
+that native DigitalMate can consume through the same profile contract), plus the DigitalMate
+memory-section mapping used by the import flow.
 """
 
 from __future__ import annotations
@@ -13,123 +12,6 @@ import re
 from typing import Any
 
 from portmemo.core.escaping import flatten_inline
-
-_DM_SECTION_MAP: list[tuple[tuple[str, ...], str]] = [
-    (("background", "identity", "profession", "work", "职业", "工作", "背景", "身份"), "Profession & work"),
-    (("communication", "conversation", "style", "tone", "沟通", "交流", "表达", "说话"), "Communication preferences"),
-    (("interest", "hobbies", "preference", "兴趣", "爱好", "偏好"), "Interests & hobbies"),
-    (("people", "family", "friends", "relationships", "联系人", "家人", "朋友", "关系"), "Recurring people"),
-    (("health", "diet", "健康", "饮食"), "Health & dietary"),
-    (("project", "focus", "goal", "项目", "关注", "目标"), "Ongoing projects"),
-    (("working", "values", "decision", "工作方式", "价值观", "决策"), "Working style & values"),
-    (("tool", "device", "environment", "工具", "设备", "环境"), "Tools & environment"),
-]
-
-
-def extract_digitalmate_profile(payload: Any) -> dict[str, Any] | None:
-    """Return a DigitalMate MemoryProfile dict from a profile JSON or DigitalMate Web backup."""
-    if isinstance(payload, str):
-        try:
-            payload = json.loads(payload)
-        except (ValueError, TypeError):
-            return None
-    if not isinstance(payload, dict):
-        return None
-    # DigitalMate Web backup envelope
-    if payload.get("app") == "digitalmate-web" and isinstance(payload.get("data"), dict):
-        raw_profile = payload["data"].get("digitalmate.web.v2.memoryProfile.v1")
-        if isinstance(raw_profile, str):
-            try:
-                raw_profile = json.loads(raw_profile)
-            except ValueError:
-                return None
-        payload = raw_profile
-    if not isinstance(payload, dict):
-        return None
-    if not isinstance(payload.get("name"), str) and not isinstance(payload.get("sections"), list):
-        return None
-    # Distinguish from Portmemo's own exports / arbitrary JSON.
-    if payload.get("format") in ("portmemo-export", "portmemo-backup") or payload.get("app") == "portmemo":
-        return None
-    name = str(payload.get("name") or "").strip()
-    sections = payload.get("sections")
-    if not name or not isinstance(sections, list):
-        return None
-    if name.lower() in ("lin wei", "maya chen") and not payload.get("headline"):
-        # still a valid profile; no special case needed, kept explicit for clarity
-        pass
-    return payload
-
-
-def _split_sentences(text: str) -> list[str]:
-    cleaned = re.sub(r"\s+", " ", str(text or "")).strip()
-    if not cleaned:
-        return []
-    parts = re.split(r"(?<=[.!?。！？])\s+|(?<=[。！？])", cleaned)
-    return [flatten_inline(part) for part in parts if flatten_inline(part)]
-
-
-def _map_section_title(title: str) -> str:
-    lowered = title.strip().lower()
-    for needles, canonical in _DM_SECTION_MAP:
-        if any(needle in lowered for needle in needles):
-            return canonical
-    return "Anything else durable"
-
-
-def digitalmate_profile_to_markdown(profile: dict[str, Any]) -> str:
-    """Convert a DigitalMate MemoryProfile into canonical Portmemo snapshot Markdown."""
-    grouped: dict[str, list[str]] = {}
-
-    def add(section: str, text: str, inferred: bool = False) -> None:
-        for sentence in _split_sentences(text):
-            bullet = sentence if not inferred else f"{sentence} (inferred)"
-            grouped.setdefault(section, []).append(bullet)
-
-    name = flatten_inline(str(profile.get("name") or ""), max_length=80)
-    headline = flatten_inline(str(profile.get("headline") or ""), max_length=160)
-    if name:
-        add("Identity", f"The user's name is {name}.")
-    if headline:
-        add("Identity", f"{name or 'The user'} — {headline}.")
-    add("Anything else durable", str(profile.get("summary") or ""))
-    tags = [flatten_inline(str(t), max_length=40) for t in (profile.get("tags") or []) if str(t).strip()][:20]
-    if tags:
-        add("Interests & hobbies", "The user's profile tags include " + ", ".join(tags) + ".")
-    mbti = flatten_inline(str(profile.get("mbti") or ""), max_length=32)
-    if mbti and mbti not in ("—", "-"):
-        add("Anything else durable", f"The user's DigitalMate profile lists MBTI as {mbti}.")
-    for section in profile.get("sections") or []:
-        if not isinstance(section, dict):
-            continue
-        title = str(section.get("title") or "")
-        canonical = _map_section_title(title)
-        evidence = str(section.get("evidence") or "").lower()
-        inferred = any(word in evidence for word in ("inferred", "推断", "推测"))
-        for sentence in _split_sentences(str(section.get("body") or "")):
-            add(canonical, sentence, inferred=inferred)
-    order = [
-        "Identity",
-        "Profession & work",
-        "Communication preferences",
-        "Recurring people",
-        "Health & dietary",
-        "Interests & hobbies",
-        "Ongoing projects",
-        "Working style & values",
-        "Tools & environment",
-        "Anything else durable",
-    ]
-    lines: list[str] = []
-    for section in order:
-        bullets = grouped.get(section)
-        if not bullets:
-            continue
-        lines.extend([f"## {section}"])
-        lines.extend(f"- {bullet}" for bullet in bullets)
-        lines.append("")
-    return "\n".join(lines).strip() + "\n"
-
 
 _DM_SECTION_TITLES = {
     "about": ("Background",),

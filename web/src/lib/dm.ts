@@ -9,7 +9,7 @@ export interface Provider {
   hint: string;
   promptKey: string;
   openUrl?: string;
-  kind: "prompt" | "digitalmate";
+  kind: "prompt";
 }
 
 export const PROVIDERS: Provider[] = [
@@ -24,7 +24,6 @@ export const PROVIDERS: Provider[] = [
   { id: "gemini", name: "Gemini", tile: "G", color: "#4285f4", hint: "Personal context", promptKey: "gemini", openUrl: "https://gemini.google.com/app", kind: "prompt" },
   { id: "meta-muse", name: "Meta Muse", tile: "M", color: "#5b7cfa", hint: "Muse memory", promptKey: "meta-muse", kind: "prompt" },
   { id: "copilot", name: "Copilot", tile: "Co", color: "#258ffa", hint: "Copilot memory", promptKey: "copilot", openUrl: "https://copilot.microsoft.com/", kind: "prompt" },
-  { id: "digitalmate", name: "DigitalMate", tile: "DM", color: "#995f4c", hint: "Profile or backup", promptKey: "canonical", kind: "digitalmate" },
 ];
 
 export function providerFor(id: string): Provider {

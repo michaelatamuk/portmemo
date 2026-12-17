@@ -12,23 +12,11 @@ from portmemo.api.app import create_app
 from portmemo.application import onboarding, transfers
 from portmemo.application.context import build_context
 from portmemo.config import Settings
-from portmemo.connectors.digitalmate import extract_digitalmate_profile
 from portmemo.core.clock import FixedClock
+from portmemo.core.errors import DomainValidationError
 from portmemo.core.packs import PackRequest
 from portmemo.core.prompts import PROMPT_KITS
 from portmemo.core.snapshot import parse_snapshot
-
-DM_PROFILE = {
-    "name": "Lin Wei",
-    "headline": "Product designer · Shenzhen",
-    "summary": "Interested in AI agents and HarmonyOS. Prefers verifiable steps.",
-    "tags": ["AI agents", "HarmonyOS", "Coffee"],
-    "mbti": "INTJ",
-    "sections": [
-        {"title": "Communication style", "body": "Prefers the conclusion first, then the evidence. Dislikes marketing language.", "evidence": "Inferred from chat preferences"},
-        {"title": "Current focus", "body": "On-device memory and A2UI components.", "evidence": "From discovery topics"},
-    ],
-}
 
 
 def make_ctx(tmp_path: Path):
@@ -88,26 +76,34 @@ def test_chinese_prompt_kits_and_parser_aliases() -> None:
     assert len(parsed.candidates) == 5
 
 
-def test_digitalmate_from_profile_and_backup_to_handoff(tmp_path: Path) -> None:
+def test_handoff_exports_to_digitalmate_and_jiuwenswarm_targets(tmp_path: Path) -> None:
     ctx = make_ctx(tmp_path)
     onboarding.initialize(ctx)
-    parsed = transfers.parse_preview(ctx, json.dumps(DM_PROFILE, ensure_ascii=False), "digitalmate")
-    assert parsed["connector"] == "digitalmate"
-    assert len(parsed["candidates"]) >= 5
-    assert any(c["section"] == "Communication preferences" for c in parsed["candidates"])
-    # DigitalMate Web backup envelope is extracted too
-    backup = {"app": "digitalmate-web", "version": 1, "exportedAt": "2026-12-17T00:00:00Z", "data": {"digitalmate.web.v2.memoryProfile.v1": json.dumps(DM_PROFILE, ensure_ascii=False), "digitalmate.web.v2.messages.v1": "[]"}}
-    assert extract_digitalmate_profile(backup)["name"] == "Lin Wei"
+    snapshot = """## Identity
+- Lin Wei is a product designer based in Shenzhen.
+
+## Communication preferences
+- Prefers the conclusion first, then the evidence.
+
+## Ongoing projects
+- On-device memory and A2UI components.
+"""
+    # Only the other-assistant → DigitalMate direction is supported.
+    with pytest.raises(DomainValidationError):
+        transfers.parse_preview(ctx, snapshot, "digitalmate")
+    with pytest.raises(DomainValidationError):
+        transfers.parse_preview(ctx, snapshot, "jiuwenswarm")
+    parsed = transfers.parse_preview(ctx, snapshot, "chatgpt")
+    assert parsed["connector"] is None
+    assert len(parsed["candidates"]) >= 3
     accepted = [{**c, "source": "inferred" if c["inferred"] else "assistant"} for c in parsed["candidates"] if c["default_checked"]]
     result = transfers.build_transfer(
         ctx,
-        raw_markdown=json.dumps(backup, ensure_ascii=False),
-        source_assistant="digitalmate",
+        raw_markdown=snapshot,
+        source_assistant="chatgpt",
         accepted=accepted,
-        handoff=PackRequest(destination="jiuwenswarm", purpose="Onboarding DigitalMate", pack_type="personal", budget_value=2000),
+        handoff=PackRequest(destination="digitalmate", purpose="DigitalMate memory import", pack_type="personal", budget_value=2000),
     )
-    # only the converted profile snapshot is stored, not the whole backup
-    assert "digitalmate.web.v2.messages" not in result["raw_markdown"]
     assert "Lin Wei" in result["raw_markdown"]
     pack = result["packs"][0]
     _fn, _media, profile_json = transfers.export_handoff_to_target(ctx, result["id"], pack["id"], "digitalmate")
@@ -126,11 +122,7 @@ def test_digitalmate_from_profile_and_backup_to_handoff(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="smaller budget"):
         build_digitalmate_chat_handoff(SimpleNamespace(title="Big"), SimpleNamespace(content="x" * 31_000))
-    # jiuwenswarm is a destination only; import-from-jiuwenswarm is removed
-    from portmemo.core.errors import DomainValidationError
-
-    with pytest.raises(DomainValidationError):
-        transfers.parse_preview(ctx, "# User\n- Prefers concise answers and written summaries.\n", "jiuwenswarm")
+    # jiuwenswarm remains a destination only
     jiuwen = tmp_path / "jiuwenswarm_home"
     (jiuwen / "profile" / "agent" / "workspace").mkdir(parents=True)
     (jiuwen / "profile" / "agent" / "workspace" / "USER.md").write_text("# User\n- Prefers concise answers and written summaries.\n", encoding="utf-8")

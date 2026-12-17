@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import hashlib
-import json
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
@@ -14,8 +13,6 @@ from portmemo.connectors.digitalmate import (
     build_digitalmate_chat_handoff,
     build_digitalmate_profile,
     digitalmate_profile_json,
-    digitalmate_profile_to_markdown,
-    extract_digitalmate_profile,
 )
 from portmemo.connectors.jiuwenswarm import (
     build_jiuwenswarm_markdown,
@@ -67,25 +64,6 @@ class AcceptedCandidate(BaseModel):
         return validate_scope(value)
 
 
-def _normalize_source_input(source_assistant: str | None, raw_markdown: str) -> tuple[str, str | None]:
-    """Adapt DigitalMate profile/backup JSON into canonical snapshot Markdown before parsing."""
-    stripped = raw_markdown.strip()
-    if source_assistant == "digitalmate" or stripped.startswith("{"):
-        try:
-            payload = json.loads(stripped)
-        except ValueError:
-            payload = None
-        if payload is not None:
-            profile = extract_digitalmate_profile(payload)
-            if profile is not None:
-                return digitalmate_profile_to_markdown(profile), "digitalmate"
-        if source_assistant == "digitalmate":
-            raise DomainValidationError(
-                "Paste a DigitalMate profile JSON (name, sections…) or a DigitalMate Web backup JSON."
-            )
-    return raw_markdown, None
-
-
 def parse_preview(ctx: AppContext, raw_markdown: str, assistant: str | None = None) -> dict[str, Any]:
     if assistant is not None:
         try:
@@ -96,9 +74,8 @@ def parse_preview(ctx: AppContext, raw_markdown: str, assistant: str | None = No
         raise DomainValidationError("raw_markdown must be a string.")
     if len(raw_markdown) > _DOC_MAX:
         raise DomainValidationError("Snapshot is too large (200000 character limit).")
-    effective, connector = _normalize_source_input(assistant, raw_markdown)
-    payload = parse_snapshot(effective).model_dump(mode="json")
-    payload["connector"] = connector
+    payload = parse_snapshot(raw_markdown).model_dump(mode="json")
+    payload["connector"] = None
     return payload
 
 
@@ -203,8 +180,7 @@ def build_transfer(
         request = handoff if isinstance(handoff, PackRequest) else PackRequest.model_validate(handoff)
     except Exception as exc:  # noqa: BLE001
         raise DomainValidationError("Invalid transfer input.", details={"reason": str(exc).splitlines()[0]}) from exc
-    effective_markdown, connector = _normalize_source_input(source_assistant, raw_markdown)
-    sanitized, raw_findings = redact(effective_markdown.replace("\r\n", "\n").replace("\r", "\n"))
+    sanitized, raw_findings = redact(raw_markdown.replace("\r\n", "\n").replace("\r", "\n"))
     with ctx.workspace.session() as session:
         ensure_initialized(session.state.profile)
         now = ctx.now_iso()

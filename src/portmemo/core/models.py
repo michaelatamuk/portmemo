@@ -53,7 +53,6 @@ class Assistant(StrEnum):
     COPILOT = "copilot"
     GENERIC = "generic"
     MANUAL = "manual"
-    DIGITALMATE = "digitalmate"
     KIMI = "kimi"
     DOUBAO = "doubao"
     QWEN = "qwen"
@@ -101,7 +100,6 @@ ASSISTANT_LABELS = {
 }
 ASSISTANT_LABELS.update(
     {
-        Assistant.DIGITALMATE: "DigitalMate",
         Assistant.KIMI: "Kimi",
         Assistant.DOUBAO: "Doubao (豆包)",
         Assistant.QWEN: "Qwen (千问)",

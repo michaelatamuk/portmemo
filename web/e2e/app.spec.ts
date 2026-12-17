@@ -42,7 +42,6 @@ test("DigitalMate phone opens with sample memory, memory sheet, history and scre
     "Gemini",
     "Meta Muse",
     "Copilot",
-    "DigitalMate",
   ]);
   const phone = page.getByTestId("dm-phone");
   await phone.screenshot({ path: path.join(IMAGES_DIR, "import.png") });
@@ -62,6 +61,14 @@ test("DigitalMate phone opens with sample memory, memory sheet, history and scre
   await page.locator(".dm-tabbar").getByRole("link", { name: "Service" }).click();
   await expect(page.getByRole("heading", { name: "The import engine behind DigitalMate" })).toBeVisible();
   await expect(page.getByRole("link", { name: /MCP access/ })).toBeVisible();
+  // Technical console screenshot stays in docs/images for reference, not in the README screenshots.
+  await page.locator(".svc-metrics__note").evaluate((element) => {
+    (element as HTMLElement).style.display = "none";
+  });
+  await page.screenshot({
+    path: path.join(IMAGES_DIR, "service.png"),
+    clip: { x: 0, y: 0, width: 1440, height: 660 },
+  });
 });
 
 test("import from ChatGPT: prompt, trusted-click parse, review, add to DigitalMate memory", async ({ page, context, request }) => {

@@ -498,13 +498,6 @@ export function ImportPage({
         </section>
       )}
 
-      {provider.kind === "digitalmate" && (
-        <section className="imp-card imp-block">
-          <h2>Bring your DigitalMate profile</h2>
-          <p>Paste a DigitalMate profile JSON or a DigitalMate Web backup below. Portmemo reads only your “About you” memory profile from it.</p>
-        </section>
-      )}
-
       <section className="dm-composer-card">
         <div className="imp-block__head">
           <h2>Paste {provider.name}’s reply</h2>
@@ -515,11 +508,7 @@ export function ImportPage({
             id="raw-input"
             data-testid="raw-input"
             rows={5}
-            placeholder={
-              provider.kind === "digitalmate"
-                ? "Paste your DigitalMate profile or backup JSON here…"
-                : `Paste ${provider.name}’s whole answer here…`
-            }
+            placeholder={`Paste ${provider.name}’s whole answer here…`}
             value={draft.raw}
             onChange={(event) => setDraft((prev) => ({ ...prev, raw: event.target.value }))}
           />

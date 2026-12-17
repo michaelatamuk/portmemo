@@ -53,28 +53,10 @@ MCP registration above, kept outside jiuwenswarm's core code.
 
 ## DigitalMate (HarmonyOS / DigitalMate Web)
 
-**From DigitalMate (OUT):** paste a DigitalMate profile JSON or a DigitalMate Web local backup JSON
-into the paste box with source **DigitalMate**:
+DigitalMate is a destination only: memory flows one way, from another assistant into DigitalMate.
+Importing memory from a DigitalMate profile or backup is not part of the product.
 
-```json
-{
-  "name": "Lin Wei",
-  "headline": "Product designer · Shenzhen",
-  "summary": "…",
-  "tags": ["AI agents", "HarmonyOS"],
-  "mbti": "INTJ",
-  "sections": [{ "title": "Communication style", "body": "…", "evidence": "…" }]
-}
-```
-
-Portmemo also accepts the DigitalMate Web backup envelope
-(`{"app":"digitalmate-web","data":{"digitalmate.web.v2.memoryProfile.v1":"<profile JSON>", …}}`).
-Only the memory profile is converted into a snapshot; chat history, cards, settings and other
-backup keys are ignored and never stored. Section titles (English or Chinese) map to canonical
-sections; evidence containing "inferred"/"推断" marks bullets `(inferred)` and leaves them
-unchecked by default.
-
-**To DigitalMate (IN, primary):** every built handoff has a **`DigitalMate profile (.json)`**
+**To DigitalMate:** every built handoff has a **`DigitalMate profile (.json)`**
 download. It uses **only the items selected in that handoff** and emits the exact MemoryProfile
 contract accepted by DigitalMate Web's *About you → Import profile* (and consumable by native
 DigitalMate through the same profile contract): `name`, `headline`, `summary`, `tags`, `mbti`,

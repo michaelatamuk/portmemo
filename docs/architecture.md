@@ -17,8 +17,8 @@ config (cross-cutting; only reads environment)
   scoring, backup crypto/archive validation, prompt kits, errors/clock/ids.
 - **`store`** (core + config): validated home paths, atomic files with retries, audit hash chain,
   serialization, journaled transaction coordinator with OS lock/recovery, disposable SQLite index.
-- **`connectors`** (core only): DigitalMate MemoryProfile/backup conversion + destination profile
-  builder; jiuwenswarm Markdown export and bounded `USER.md` append with backup.
+- **`connectors`** (core only): DigitalMate destination profile builder and memory mapping;
+  jiuwenswarm Markdown export and bounded `USER.md` append with backup.
 - **`application`** (core + store + connectors + config): use cases — transfers, handoff
   preview/save/native export, tokens, backup/restore, export/import, audit queries, optional AI
   endpoint, onboarding/demo, SDK-independent MCP tool logic.
