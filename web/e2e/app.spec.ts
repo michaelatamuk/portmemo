@@ -134,7 +134,6 @@ test("import from ChatGPT: prompt, trusted-click parse, review, add to DigitalMa
   await expect(page.getByTestId("dm-memory-profile")).toBeVisible();
   await expect(page.getByTestId("dm-memory-profile")).toContainText("From ChatGPT");
   await expect(page.getByTestId("dm-profile-name")).toHaveText("Maya Chen");
-  await page.getByTestId("dm-phone").screenshot({ path: path.join(IMAGES_DIR, "memory.png") });
 });
 
 test("history: remove an import from DigitalMate", async ({ page, request }) => {
@@ -150,6 +149,11 @@ test("history: remove an import from DigitalMate", async ({ page, request }) => 
   const transfers = (await (await request.get("/api/transfers")).json()).transfers;
   expect(transfers).toHaveLength(1);
   expect(transfers[0].demo).toBe(false);
+  // Clean single-import memory screenshot for the README/hero (no sample switcher chip).
+  await page.goto(`/#/memory/${transfers[0].id}`);
+  await expect(page.getByTestId("dm-memory-profile")).toContainText("From ChatGPT");
+  await expect(page.locator(".import-switcher")).toHaveCount(0);
+  await page.getByTestId("dm-phone").screenshot({ path: path.join(IMAGES_DIR, "memory.png") });
 });
 
 test("service console: MCP token and import session detail with AI polish disabled", async ({ page }) => {
