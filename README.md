@@ -1,5 +1,10 @@
 # Portmemo
 
+[![CI](https://github.com/michaelatamuk/portmemo/actions/workflows/ci.yml/badge.svg)](https://github.com/michaelatamuk/portmemo/actions/workflows/ci.yml)
+![Python 3.12+](https://img.shields.io/badge/python-3.12%2B-1f6feb)
+![License MIT](https://img.shields.io/badge/license-MIT-2ea043)
+![Status v0.1.0](https://img.shields.io/badge/status-v0.1.0-1f5c4a)
+
 **Portmemo moves your context from one AI assistant to another — cleanly, safely, and without becoming another memory silo.**
 
 Portmemo is a local context-transfer wizard, not a memory vault. You paste what an old assistant knows about you, choose what moves, and get a clean, budgeted handoff pack for the next assistant. Transfer sessions are local working copies you can delete at any time. MCP tokens are read-only and bound to one built transfer.
@@ -88,6 +93,24 @@ prompts/                    canonical migration prompt + assistant variants
 docs/                       plan, critiques, project sheet
 ```
 
-## Status
+## Status — v0.1.0 (transfer-first)
 
-v0.1 transfer-first build in progress. Built and smoke-tested: parser, secret guard, pack policy/composer, journaled storage, transfer API, demo seeding, bundled UI, CLI and MCP adapter code. Remaining before tagging `v0.1.0`: automated test suite/CI, end-to-end browser verification, screenshots, final README polish and public GitHub push. Everything is local-first and MIT licensed.
+Released and deployed. **CI is green on Ubuntu and Windows** (ruff, mypy, import-linter, 13 pytest tests, gitleaks). The transfer flow works locally and on a remote deployment behind Caddy Basic Auth + Cloudflare quick tunnel; MCP `get_context` / `search_items` were verified end-to-end (including revocation → 401).
+
+Working today:
+
+- prompt kits (English + Chinese for Kimi, Doubao, Qwen, Yuanbao, Wenxiaoyan, Xiaoyi) and a deterministic Markdown snapshot parser;
+- secret guard, review UI with safe defaults, work/personal policy, budgeted handoff packs;
+- DigitalMate MemoryProfile import/export, jiuwenswarm read + append to `USER.md` with backup;
+- MCP streamable HTTP (stateless JSON) with read-only per-transfer tokens, plus stdio;
+- journaled plain-file storage, disposable SQLite index, export/import, encrypted backup/restore, audit;
+- CLI, bundled static PWA, demo data (fictional Maya), deployment helper `deploy/portmemo-start.sh`.
+
+Known limits (honest):
+
+- Native HarmonyOS DigitalMate memory import is a future option; Portmemo emits the shared MemoryProfile JSON accepted by DigitalMate Web.
+- The bundled UI is a dependency-free static SPA rather than React/Vite; there is no Playwright screenshot suite yet.
+- Quick-tunnel deployments get a new hostname on tunnel restart and are not systemd units (use the restart helper; a named tunnel is the stable path).
+- Secret detection is best-effort; vault files are plaintext at rest (use full-disk encryption).
+
+Published as **v0.1.0** — see [CHANGELOG.md](CHANGELOG.md) and the [release notes](https://github.com/michaelatamuk/portmemo/releases/tag/v0.1.0). Everything is local-first and MIT licensed.

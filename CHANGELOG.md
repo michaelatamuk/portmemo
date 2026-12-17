@@ -1,0 +1,36 @@
+# Changelog
+
+## v0.1.0 — 2026-12-17
+
+First public transfer-first release.
+
+### Added
+
+- **Transfer wizard:** prompt card with copy button, paste-and-parse flow, review/choose candidates, build handoff, saved handoff history, delete/clear transfer sessions.
+- **Prompt kits (`prompts/`):** canonical English prompt; ChatGPT, Claude, Gemini, Meta Muse, Copilot and evidence variants; Chinese canonical prompt plus Kimi, Doubao (豆包), Qwen (千问), Yuanbao (元宝), Wenxiaoyan (文心/文小言) and Xiaoyi (小艺) variants.
+- **Parser:** canonical 10-section Markdown parser with Chinese heading aliases, `(inferred)` / `(推断)` detection, nested bullets, multiline bullets, unknown-section review candidates, optional JSON input.
+- **Secret guard:** best-effort redaction of passwords, API tokens, private keys, Luhn-valid payment cards and US SSNs before persistence.
+- **Handoff packs:** deterministic composer, purpose relevance, whole-pack budget (`~4 chars/token`), server-authoritative preview, private confirmation nonce, copy/download Markdown and JSON.
+- **Connectors:**
+  - DigitalMate MemoryProfile JSON / DigitalMate Web backup → Portmemo; Portmemo → `digitalmate-profile.json` MemoryProfile export (only handoff-selected items).
+  - jiuwenswarm `USER.md` / project `MEMORY.md` / `daily_memory` → Portmemo; Portmemo → merge-ready Markdown plus one-click append to local `USER.md` with backup.
+- **Agents:** `/mcp` streamable HTTP (stateless JSON) with read-only tokens bound to one transfer, rate limits, per-request auth, revocation; `get_context`, `search_items`; stdio mode.
+- **Storage:** plain JSON files as source of truth, OS-lock + journaled transactions, roll-forward recovery, disposable SQLite index rebuilt on every commit.
+- **Data controls:** JSON/Markdown export, merge import, password-encrypted backup/restore (scrypt + AES-256-GCM, bounded archive validation, tokens revoked on restore).
+- **Security:** Host allowlist, CSRF header + Origin checks, body caps, CSP/security headers, `no-store` API/MCP, guarded optional AI endpoint (off by default), hash-chained content-free audit log.
+- **UI/CLI:** bundled responsive static PWA served by the app; `portmemo serve/init/status/import/handoff/export/backup-cmd/restore/mcp/doctor/reindex`.
+- **Docs/deploy:** README, PRIVACY, SECURITY, docs/integrations, ADRs 0001–0004, docs/critiques, `deploy/cloudflared.md`, `deploy/portmemo-start.sh`.
+
+### Fixed during 0.1
+
+- MCP behind Cloudflare/Caddy switched from SSE to stateless JSON responses to avoid proxy hangs.
+- Host allowlist accepts bare public hostnames and `host:port` forms behind tunnels; `PORTMEMO_ALLOWED_ORIGINS` handles HTTPS CSRF origin checks.
+- Cross-platform typing/locking fixes for CI on Linux and Windows.
+- Python 3.12 support for the server runtime.
+
+### Known limitations
+
+- Native HarmonyOS DigitalMate import is a future option (shared MemoryProfile JSON contract exported now).
+- Static SPA UI instead of React/Vite; no Playwright screenshot suite yet.
+- Quick tunnels are ephemeral and `nohup` processes are not systemd units.
+- Secret detection best-effort; files plaintext at rest.
